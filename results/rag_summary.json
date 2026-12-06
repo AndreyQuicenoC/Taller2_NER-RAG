@@ -1,0 +1,13 @@
+{
+  "n_filas": 367,
+  "n_configs": 19,
+  "n_generaciones": 15,
+  "n_docs": 30,
+  "n_words": 826320,
+  "n_gold": 15,
+  "llm": "☁️ Qwen3.5-9B     (OpenRouter)",
+  "cloud_qdrant": true,
+  "elapsed_sec": 1078.05,
+  "csv": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\results\\rag_experiments.csv",
+  "seed": 42
+}

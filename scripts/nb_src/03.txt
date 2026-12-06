@@ -1,0 +1,259 @@
+md
+# NER con prompt engineering
+
+Objetivo: extraer, sin finetuning, las 11 categorías del taller sobre el texto clínico de próstata. Los chat templates son los del enunciado:
+
+- Mistral: `[INST] {prompt} [/INST]`
+- Llama-3: `<|begin_of_text|><|start_header_id|>user<|end_header_id|> {prompt} <|eot_id|>`
+- Gemma: `<start_of_turn>user {prompt} <end_of_turn>`
+- DeepSeek: `<|im_start|>user\n...<|im_end|>\n<|im_start|>assistant\n`
+
+La cuantización pedida es `BitsAndBytesConfig(load_in_8bit=True)`, con NF4 de 4 bits si 8 bits no entra. Entre modelo y modelo se libera la GPU. Si un modelo no descarga o no cabe, la celda guarda el error y sigue con el siguiente. No se inventan entidades.
+---
+code
+import subprocess, sys
+_pkgs = "transformers==4.46.3 accelerate==1.2.1 peft==0.13.2 matplotlib python-dotenv"
+try:
+    get_ipython().run_line_magic("pip", "install -q " + _pkgs)
+except NameError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *_pkgs.split()])
+---
+code
+import os, gc, json, time, re
+from pathlib import Path
+import torch
+from dotenv import load_dotenv
+
+def project_root():
+    here = Path.cwd().resolve()
+    for p in [here, *here.parents]:
+        if (p / "rag_app").exists() and (p / "requirements.txt").exists():
+            return p
+    return here
+
+ROOT = project_root(); os.chdir(ROOT)
+load_dotenv(ROOT / ".env")
+(ROOT / "results").mkdir(exist_ok=True)
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+print("Dispositivo activo:", device)
+if device.type == "cuda":
+    print(torch.cuda.get_device_name(0), round(torch.cuda.get_device_properties(0).total_memory / 1e9, 2), "GB")
+HF_TOKEN = os.getenv("HF_TOKEN") or None
+if HF_TOKEN:
+    from huggingface_hub import login
+    login(token=HF_TOKEN, add_to_git_credential=False)
+    print("Sesión Hugging Face iniciada.")
+else:
+    print("Sin HF_TOKEN.")
+
+import subprocess, sys
+inst = subprocess.run([sys.executable, "-m", "pip", "install", "bitsandbytes"], capture_output=True, text=True)
+print("pip bitsandbytes returncode", inst.returncode)
+try:
+    import bitsandbytes
+    print("bitsandbytes", getattr(bitsandbytes, "__version__", "ok"))
+    HAY_BNB = True
+except Exception as e:
+    HAY_BNB = False
+    print("bitsandbytes no quedó usable:", type(e).__name__, e)
+---
+md
+## 1. Prompt y modelos
+
+Las 11 categorías van en la instrucción. Se pide un JSON al final para poder contar entidades sin interpretar prosa a mano. Si el JSON no parsea, se guarda el texto crudo y la cuenta queda en null.
+---
+code
+TEXTO = (
+    "Paciente masculino de 72 años con antecedentes médicos de hipertensión arterial (HTA). "
+    "Actualmente presenta un tumor prostático bilateral confirmado mediante biopsia. "
+    "El diagnóstico histológico reveló un adenocarcinoma de próstata. El puntaje de Gleason reportado fue 3+3, "
+    "lo que indica un cáncer de bajo grado. El PSA más alto registrado en la historia clínica fue de 9,9 ng/dL. "
+    "La resonancia magnética no evidenció lesiones metastásicas ni afectación de la cápsula prostática. "
+    "Las vesículas seminales se observaron normales en las imágenes por resonancia. "
+    "No se detectaron adenopatías ni lesiones óseas sospechosas. La gammagrafía ósea fue negativa para metástasis. "
+    "El cuadro clínico sugiere una neoplasia localizada de bajo riesgo."
+)
+CATEGORIAS = [
+    "Edad y sexo del paciente", "Biomarcadores", "Tipo de cáncer", "Cirugías",
+    "Edad del paciente", "Diagnóstico", "Hallazgos de imágenes", "Exámenes realizados",
+    "Antecedentes médicos", "Resultados de laboratorios", "Tratamiento y medicación",
+]
+INSTRUCCION = (
+    "Extrae entidades del texto clínico. Categorías permitidas: "
+    + "; ".join(CATEGORIAS)
+    + ". No inventes entidades que no estén escritas. "
+    "Responde solo con un JSON: una lista de objetos {\"categoria\": \"...\", \"texto\": \"...\"}.\n\nTexto:\n"
+    + TEXTO
+)
+
+def plantilla(kind, prompt):
+    if kind == "mistral":
+        return f"[INST] {prompt} [/INST]"
+    if kind == "llama":
+        return f"<|begin_of_text|><|start_header_id|>user<|end_header_id|> {prompt} <|eot_id|>"
+    if kind == "gemma":
+        return f"<start_of_turn>user {prompt} <end_of_turn>"
+    if kind == "deepseek":
+        return f"<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n"
+    raise ValueError(kind)
+
+MODELOS = [
+    ("Mistral-7B-Instruct-v0.2", "mistralai/Mistral-7B-Instruct-v0.2", "mistral"),
+    ("Gemma-2-2B-it", "google/gemma-2-2b-it", "gemma"),
+    ("Llama-3.2-3B-Instruct", "meta-llama/Llama-3.2-3B-Instruct", "llama"),
+    ("DeepSeek-R1-Distill-Qwen-1.5B", "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B", "deepseek"),
+]
+
+def parsear(texto):
+    m = re.search(r"\[.*\]", texto or "", flags=re.S)
+    if not m:
+        return None
+    try:
+        data = json.loads(m.group(0))
+    except Exception:
+        return None
+    return data if isinstance(data, list) else None
+
+def liberar(modelo, tokenizer):
+    del modelo, tokenizer
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+def cargar(model_id):
+    from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
+    tok = AutoTokenizer.from_pretrained(model_id, token=HF_TOKEN, trust_remote_code=True)
+    errores = []
+    if HAY_BNB and device.type == "cuda":
+        for modo, kwargs in (
+            ("8bit", dict(quantization_config=BitsAndBytesConfig(load_in_8bit=True))),
+            ("4bit-nf4", dict(quantization_config=BitsAndBytesConfig(
+                load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                bnb_4bit_compute_dtype=torch.float16, bnb_4bit_use_double_quant=True,
+            ))),
+        ):
+            try:
+                modelo = AutoModelForCausalLM.from_pretrained(
+                    model_id, token=HF_TOKEN, trust_remote_code=True,
+                    device_map="auto", torch_dtype=torch.float16, **kwargs,
+                )
+                return tok, modelo, modo, errores
+            except Exception as e:
+                errores.append(f"{modo}: {type(e).__name__}: {e}")
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+    try:
+        modelo = AutoModelForCausalLM.from_pretrained(
+            model_id, token=HF_TOKEN, trust_remote_code=True,
+            torch_dtype=torch.float16 if device.type == "cuda" else torch.float32,
+            device_map="auto" if device.type == "cuda" else None,
+        )
+        return tok, modelo, "fp16" if device.type == "cuda" else "cpu", errores
+    except Exception as e:
+        errores.append(f"fp16: {type(e).__name__}: {e}")
+        raise RuntimeError(" | ".join(errores[-3:]))
+---
+md
+## 2. Ejecución de los cuatro modelos
+---
+code
+filas = []
+for etiqueta, model_id, kind in MODELOS:
+    print("\n====", etiqueta, model_id)
+    t0 = time.time()
+    fila = {"nombre": etiqueta, "model_id": model_id, "plantilla": kind}
+    try:
+        tok, modelo, modo, avisos = cargar(model_id)
+        fila["cuantizacion"] = modo
+        fila["avisos_carga"] = [a[:400] for a in avisos]
+        prompt = plantilla(kind, INSTRUCCION)
+        entrada = tok(prompt, return_tensors="pt")
+        entrada = {k: v.to(modelo.device) for k, v in entrada.items()}
+        with torch.no_grad():
+            out = modelo.generate(
+                **entrada, max_new_tokens=500, do_sample=False,
+                pad_token_id=tok.eos_token_id,
+            )
+        gen = out[0][entrada["input_ids"].shape[1]:]
+        texto = tok.decode(gen, skip_special_tokens=True).strip()
+        ents = parsear(texto)
+        fila.update({
+            "segundos": round(time.time() - t0, 2),
+            "respuesta": texto,
+            "entidades": ents,
+            "n_entidades": None if ents is None else len(ents),
+        })
+        print(texto)
+        print("n_entidades", fila["n_entidades"], "segundos", fila["segundos"], "modo", modo)
+        liberar(modelo, tok)
+    except Exception as e:
+        fila["error"] = f"{type(e).__name__}: {e}"
+        fila["segundos"] = round(time.time() - t0, 2)
+        print("FALLO", fila["error"][:500])
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    filas.append(fila)
+
+import pandas as pd
+tabla = pd.DataFrame([{
+    "modelo": f["nombre"],
+    "cuantizacion": f.get("cuantizacion"),
+    "segundos": f.get("segundos"),
+    "n_entidades": f.get("n_entidades"),
+    "error": (f.get("error") or "")[:180],
+} for f in filas])
+print(tabla.to_string(index=False))
+---
+md
+## 3. Gráfica y conclusión
+---
+code
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots(figsize=(7.2, 4))
+nombres = [f["nombre"] for f in filas]
+segs = [f.get("segundos") or 0 for f in filas]
+ax.barh(nombres, segs, color="#2b6cb0")
+ax.set_xlabel("Segundos de carga y generación")
+fig.tight_layout()
+fig.savefig(ROOT / "results" / "03_ner_prompt_latencia.png", dpi=140)
+plt.show()
+
+lineas = []
+for f in filas:
+    if f.get("error"):
+        lineas.append(f"{f['nombre']} ({f['model_id']}) no produjo extracción. Error: {f['error'][:300]}")
+    else:
+        lineas.append(
+            f"{f['nombre']} cargó en modo {f.get('cuantizacion')} en {f['segundos']} s y "
+            f"devolvió n_entidades={f['n_entidades']} (null si el JSON no parseó)."
+        )
+ok = [f for f in filas if not f.get("error") and f.get("n_entidades") is not None]
+if ok:
+    mas = max(ok, key=lambda x: x["n_entidades"])
+    lineas.append(f"Quien más entidades JSON devolvió fue {mas['nombre']} con {mas['n_entidades']}. Eso cuenta ítems parseados, no aciertos clínicos.")
+else:
+    lineas.append("Ningún modelo dejó un JSON de entidades parseable. No se compara calidad de extracción.")
+if not HAY_BNB:
+    lineas.append("bitsandbytes no quedó usable en este equipo. Los modelos que corrieron, si alguno corrió, no usaron 8-bit.")
+texto = "\n".join(lineas)
+print(texto)
+salida = {
+    "notebook": "03_ner_prompt_engineering",
+    "device": str(device),
+    "gpu": torch.cuda.get_device_name(0) if device.type == "cuda" else None,
+    "seed": None,
+    "bitsandbytes": HAY_BNB,
+    "categorias": CATEGORIAS,
+    "modelos": filas,
+    "conclusiones": texto,
+    "limitaciones": [
+        "Gemma usado: google/gemma-2-2b-it. DeepSeek usado: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B. "
+        "Son los tamaños que pueden intentar cargarse en 12 GB; si la carga falla, el error queda en el JSON.",
+        "El conteo de entidades es el largo del JSON parseado, no una métrica contra un gold clínico.",
+    ],
+}
+# No guardar el texto clínico duplicado de más: la respuesta sí se guarda porque es el resultado.
+(ROOT / "results" / "03_ner_prompt_engineering.json").write_text(
+    json.dumps(salida, ensure_ascii=False, indent=2), encoding="utf-8")
+print("Guardado results/03_ner_prompt_engineering.json")

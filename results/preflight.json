@@ -1,0 +1,85 @@
+{
+  "timestamp": "2026-12-06T13:02:01",
+  "checks": {
+    "HF_TOKEN": {
+      "presente": true
+    },
+    "OPENROUTER_API_KEY": {
+      "presente": true
+    },
+    "QDRANT_URL": {
+      "presente": true
+    },
+    "QDRANT_API_KEY": {
+      "presente": true
+    },
+    "OLLAMA_URL": {
+      "presente": true
+    },
+    "gpu": {
+      "cuda": true,
+      "nombre": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "vram_gb": 12.79,
+      "torch": "2.11.0+cu128"
+    },
+    "corpus_cna": {
+      "dir": "C:\\Users\\adolf\\Downloads\\PLN2\\base\\Tarea-RAG\\pdfs",
+      "existe": true,
+      "n_pdf": 30
+    },
+    "dataset_prostata": {
+      "encontrado": false,
+      "rutas": [],
+      "nota": "El material del taller no incluye el dataset anotado de próstata; solo el texto clínico de prueba."
+    },
+    "fasttext": {
+      "vec": false,
+      "gz": true,
+      "gz_bytes": 1285580896,
+      "vec_bytes": 0
+    },
+    "disco_libre_gb": 42.7,
+    "qdrant_cloud": {
+      "ok": true,
+      "n_colecciones": 0
+    },
+    "openrouter": {
+      "ok": true,
+      "n_modelos": 424,
+      "qwen3_8b": false
+    },
+    "ollama": {
+      "ok": true,
+      "modelos": [
+        "qwen2.5-coder:1.5b-base",
+        "llama3.1:8b",
+        "deepseek-r1:14b",
+        "qwen2.5-coder:7b",
+        "qwen2.5-coder:14b",
+        "gpt-oss:20b",
+        "deepseek-r1:8b"
+      ]
+    },
+    "bitsandbytes": {
+      "ok": false,
+      "error": "ModuleNotFoundError: No module named 'bitsandbytes'"
+    }
+  },
+  "plan": {
+    "rag_retrieval": true,
+    "rag_generacion_openrouter": true,
+    "rag_qdrant_cloud": true,
+    "rag_ollama": true,
+    "ner_bilstm": true,
+    "ner_beto": true,
+    "ner_xlm_roberta": true,
+    "ner_prostata": false,
+    "ner_prompt_llms": false,
+    "fasttext": true
+  },
+  "razones": [
+    "No hay dataset anotado de próstata en el material: ese finetuning no se ejecuta.",
+    "Sin bitsandbytes o sin GPU no se cuantizan los LLM generativos; el notebook lo intentará y registrará el error real."
+  ],
+  "elapsed_sec": 6.06
+}

@@ -1,0 +1,931 @@
+{
+  "notebook": "01_ner_bilstm",
+  "timestamp": "2026-12-06T13:53:52",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "seed": 42,
+  "modelos": [
+    {
+      "nombre": "BiLSTM base",
+      "precision": 0.6224,
+      "recall": 0.6207,
+      "f1": 0.6216,
+      "n_test": 1517,
+      "epochs_run": 9,
+      "best_val": 0.2326,
+      "checkpoint": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\checkpoints\\bilstm_base.pt"
+    },
+    {
+      "nombre": "BiLSTM+CRF+FastText",
+      "precision": 0.6948,
+      "recall": 0.7201,
+      "f1": 0.7072,
+      "n_test": 1517,
+      "epochs_run": 8,
+      "best_val": 4.7725,
+      "fasttext_encontradas": null,
+      "checkpoint": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\checkpoints\\bilstm_crf_ft.pt"
+    },
+    {
+      "nombre": "BiLSTM+CRF+CharCNN+FastText",
+      "precision": 0.7248,
+      "recall": 0.6519,
+      "f1": 0.6864,
+      "n_test": 1517,
+      "epochs_run": 8,
+      "best_val": 4.9953,
+      "char_out_dim": 90,
+      "checkpoint": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\checkpoints\\bilstm_crf_char.pt"
+    }
+  ],
+  "anotaciones_cafeteros": {
+    "BiLSTM base": [
+      {
+        "token": "En",
+        "etiqueta": "O"
+      },
+      {
+        "token": "el",
+        "etiqueta": "O"
+      },
+      {
+        "token": "año",
+        "etiqueta": "O"
+      },
+      {
+        "token": "de",
+        "etiqueta": "O"
+      },
+      {
+        "token": "1980",
+        "etiqueta": "O"
+      },
+      {
+        "token": "se",
+        "etiqueta": "O"
+      },
+      {
+        "token": "creó",
+        "etiqueta": "O"
+      },
+      {
+        "token": "la",
+        "etiqueta": "O"
+      },
+      {
+        "token": "federación",
+        "etiqueta": "B-ORG"
+      },
+      {
+        "token": "Nacional",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "de",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "cafateros",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "de",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "Colombia",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "es",
+        "etiqueta": "O"
+      },
+      {
+        "token": "una",
+        "etiqueta": "O"
+      },
+      {
+        "token": "entidad",
+        "etiqueta": "O"
+      },
+      {
+        "token": "del",
+        "etiqueta": "O"
+      },
+      {
+        "token": "estado",
+        "etiqueta": "B-ORG"
+      },
+      {
+        "token": "creada",
+        "etiqueta": "O"
+      },
+      {
+        "token": "en",
+        "etiqueta": "O"
+      },
+      {
+        "token": "los",
+        "etiqueta": "O"
+      },
+      {
+        "token": "años",
+        "etiqueta": "O"
+      },
+      {
+        "token": "70's.",
+        "etiqueta": "O"
+      },
+      {
+        "token": "El",
+        "etiqueta": "O"
+      },
+      {
+        "token": "primer",
+        "etiqueta": "O"
+      },
+      {
+        "token": "presidente",
+        "etiqueta": "O"
+      },
+      {
+        "token": "fue",
+        "etiqueta": "O"
+      },
+      {
+        "token": "el",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Dr.",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Augusto",
+        "etiqueta": "B-PER"
+      },
+      {
+        "token": "Guerra",
+        "etiqueta": "I-PER"
+      },
+      {
+        "token": "y",
+        "etiqueta": "O"
+      },
+      {
+        "token": "contó",
+        "etiqueta": "O"
+      },
+      {
+        "token": "con",
+        "etiqueta": "O"
+      },
+      {
+        "token": "el",
+        "etiqueta": "O"
+      },
+      {
+        "token": "aval",
+        "etiqueta": "O"
+      },
+      {
+        "token": "de",
+        "etiqueta": "O"
+      },
+      {
+        "token": "la",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Asociación",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Colombiana",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "de",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "Aviación.",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "En",
+        "etiqueta": "O"
+      },
+      {
+        "token": "varias",
+        "etiqueta": "O"
+      },
+      {
+        "token": "ciudades",
+        "etiqueta": "O"
+      },
+      {
+        "token": "colombianas;",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Cali,",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Medellín",
+        "etiqueta": "O"
+      },
+      {
+        "token": "y",
+        "etiqueta": "O"
+      },
+      {
+        "token": "especialmente",
+        "etiqueta": "O"
+      },
+      {
+        "token": "en",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Bogotá",
+        "etiqueta": "B-LOC"
+      },
+      {
+        "token": "funcionan",
+        "etiqueta": "O"
+      },
+      {
+        "token": "sus",
+        "etiqueta": "O"
+      },
+      {
+        "token": "oficinas.",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Estas",
+        "etiqueta": "O"
+      },
+      {
+        "token": "ciudades",
+        "etiqueta": "O"
+      },
+      {
+        "token": "tuvieron",
+        "etiqueta": "O"
+      },
+      {
+        "token": "el",
+        "etiqueta": "O"
+      },
+      {
+        "token": "privilegio",
+        "etiqueta": "O"
+      },
+      {
+        "token": "de",
+        "etiqueta": "O"
+      },
+      {
+        "token": "emplear",
+        "etiqueta": "O"
+      },
+      {
+        "token": "más",
+        "etiqueta": "O"
+      },
+      {
+        "token": "de",
+        "etiqueta": "O"
+      },
+      {
+        "token": "1000",
+        "etiqueta": "O"
+      },
+      {
+        "token": "personas",
+        "etiqueta": "O"
+      },
+      {
+        "token": "venidas",
+        "etiqueta": "O"
+      },
+      {
+        "token": "del",
+        "etiqueta": "O"
+      },
+      {
+        "token": "instituto",
+        "etiqueta": "O"
+      },
+      {
+        "token": "colombiano",
+        "etiqueta": "O"
+      },
+      {
+        "token": "del",
+        "etiqueta": "O"
+      },
+      {
+        "token": "café",
+        "etiqueta": "O"
+      }
+    ],
+    "BiLSTM+CRF+FastText": [
+      {
+        "token": "En",
+        "etiqueta": "O"
+      },
+      {
+        "token": "el",
+        "etiqueta": "O"
+      },
+      {
+        "token": "año",
+        "etiqueta": "O"
+      },
+      {
+        "token": "de",
+        "etiqueta": "O"
+      },
+      {
+        "token": "1980",
+        "etiqueta": "O"
+      },
+      {
+        "token": "se",
+        "etiqueta": "O"
+      },
+      {
+        "token": "creó",
+        "etiqueta": "O"
+      },
+      {
+        "token": "la",
+        "etiqueta": "O"
+      },
+      {
+        "token": "federación",
+        "etiqueta": "B-ORG"
+      },
+      {
+        "token": "Nacional",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "de",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "cafateros",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "de",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "Colombia",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "es",
+        "etiqueta": "O"
+      },
+      {
+        "token": "una",
+        "etiqueta": "O"
+      },
+      {
+        "token": "entidad",
+        "etiqueta": "O"
+      },
+      {
+        "token": "del",
+        "etiqueta": "O"
+      },
+      {
+        "token": "estado",
+        "etiqueta": "B-ORG"
+      },
+      {
+        "token": "creada",
+        "etiqueta": "O"
+      },
+      {
+        "token": "en",
+        "etiqueta": "O"
+      },
+      {
+        "token": "los",
+        "etiqueta": "O"
+      },
+      {
+        "token": "años",
+        "etiqueta": "O"
+      },
+      {
+        "token": "70's.",
+        "etiqueta": "O"
+      },
+      {
+        "token": "El",
+        "etiqueta": "O"
+      },
+      {
+        "token": "primer",
+        "etiqueta": "O"
+      },
+      {
+        "token": "presidente",
+        "etiqueta": "O"
+      },
+      {
+        "token": "fue",
+        "etiqueta": "O"
+      },
+      {
+        "token": "el",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Dr.",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Augusto",
+        "etiqueta": "B-PER"
+      },
+      {
+        "token": "Guerra",
+        "etiqueta": "I-PER"
+      },
+      {
+        "token": "y",
+        "etiqueta": "O"
+      },
+      {
+        "token": "contó",
+        "etiqueta": "O"
+      },
+      {
+        "token": "con",
+        "etiqueta": "O"
+      },
+      {
+        "token": "el",
+        "etiqueta": "O"
+      },
+      {
+        "token": "aval",
+        "etiqueta": "O"
+      },
+      {
+        "token": "de",
+        "etiqueta": "O"
+      },
+      {
+        "token": "la",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Asociación",
+        "etiqueta": "B-ORG"
+      },
+      {
+        "token": "Colombiana",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "de",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "Aviación.",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "En",
+        "etiqueta": "O"
+      },
+      {
+        "token": "varias",
+        "etiqueta": "O"
+      },
+      {
+        "token": "ciudades",
+        "etiqueta": "O"
+      },
+      {
+        "token": "colombianas;",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Cali,",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Medellín",
+        "etiqueta": "O"
+      },
+      {
+        "token": "y",
+        "etiqueta": "O"
+      },
+      {
+        "token": "especialmente",
+        "etiqueta": "O"
+      },
+      {
+        "token": "en",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Bogotá",
+        "etiqueta": "B-LOC"
+      },
+      {
+        "token": "funcionan",
+        "etiqueta": "O"
+      },
+      {
+        "token": "sus",
+        "etiqueta": "O"
+      },
+      {
+        "token": "oficinas.",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Estas",
+        "etiqueta": "O"
+      },
+      {
+        "token": "ciudades",
+        "etiqueta": "O"
+      },
+      {
+        "token": "tuvieron",
+        "etiqueta": "O"
+      },
+      {
+        "token": "el",
+        "etiqueta": "O"
+      },
+      {
+        "token": "privilegio",
+        "etiqueta": "O"
+      },
+      {
+        "token": "de",
+        "etiqueta": "O"
+      },
+      {
+        "token": "emplear",
+        "etiqueta": "O"
+      },
+      {
+        "token": "más",
+        "etiqueta": "O"
+      },
+      {
+        "token": "de",
+        "etiqueta": "O"
+      },
+      {
+        "token": "1000",
+        "etiqueta": "O"
+      },
+      {
+        "token": "personas",
+        "etiqueta": "O"
+      },
+      {
+        "token": "venidas",
+        "etiqueta": "O"
+      },
+      {
+        "token": "del",
+        "etiqueta": "O"
+      },
+      {
+        "token": "instituto",
+        "etiqueta": "B-ORG"
+      },
+      {
+        "token": "colombiano",
+        "etiqueta": "O"
+      },
+      {
+        "token": "del",
+        "etiqueta": "O"
+      },
+      {
+        "token": "café",
+        "etiqueta": "O"
+      }
+    ],
+    "BiLSTM+CRF+CharCNN+FastText": [
+      {
+        "token": "En",
+        "etiqueta": "O"
+      },
+      {
+        "token": "el",
+        "etiqueta": "O"
+      },
+      {
+        "token": "año",
+        "etiqueta": "O"
+      },
+      {
+        "token": "de",
+        "etiqueta": "O"
+      },
+      {
+        "token": "1980",
+        "etiqueta": "O"
+      },
+      {
+        "token": "se",
+        "etiqueta": "O"
+      },
+      {
+        "token": "creó",
+        "etiqueta": "O"
+      },
+      {
+        "token": "la",
+        "etiqueta": "O"
+      },
+      {
+        "token": "federación",
+        "etiqueta": "B-ORG"
+      },
+      {
+        "token": "Nacional",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "de",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "cafateros",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "de",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "Colombia",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "es",
+        "etiqueta": "O"
+      },
+      {
+        "token": "una",
+        "etiqueta": "O"
+      },
+      {
+        "token": "entidad",
+        "etiqueta": "O"
+      },
+      {
+        "token": "del",
+        "etiqueta": "O"
+      },
+      {
+        "token": "estado",
+        "etiqueta": "B-ORG"
+      },
+      {
+        "token": "creada",
+        "etiqueta": "O"
+      },
+      {
+        "token": "en",
+        "etiqueta": "O"
+      },
+      {
+        "token": "los",
+        "etiqueta": "O"
+      },
+      {
+        "token": "años",
+        "etiqueta": "O"
+      },
+      {
+        "token": "70's.",
+        "etiqueta": "O"
+      },
+      {
+        "token": "El",
+        "etiqueta": "O"
+      },
+      {
+        "token": "primer",
+        "etiqueta": "O"
+      },
+      {
+        "token": "presidente",
+        "etiqueta": "O"
+      },
+      {
+        "token": "fue",
+        "etiqueta": "O"
+      },
+      {
+        "token": "el",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Dr.",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Augusto",
+        "etiqueta": "B-PER"
+      },
+      {
+        "token": "Guerra",
+        "etiqueta": "I-PER"
+      },
+      {
+        "token": "y",
+        "etiqueta": "O"
+      },
+      {
+        "token": "contó",
+        "etiqueta": "O"
+      },
+      {
+        "token": "con",
+        "etiqueta": "O"
+      },
+      {
+        "token": "el",
+        "etiqueta": "O"
+      },
+      {
+        "token": "aval",
+        "etiqueta": "O"
+      },
+      {
+        "token": "de",
+        "etiqueta": "O"
+      },
+      {
+        "token": "la",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Asociación",
+        "etiqueta": "B-ORG"
+      },
+      {
+        "token": "Colombiana",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "de",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "Aviación.",
+        "etiqueta": "I-ORG"
+      },
+      {
+        "token": "En",
+        "etiqueta": "O"
+      },
+      {
+        "token": "varias",
+        "etiqueta": "O"
+      },
+      {
+        "token": "ciudades",
+        "etiqueta": "O"
+      },
+      {
+        "token": "colombianas;",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Cali,",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Medellín",
+        "etiqueta": "O"
+      },
+      {
+        "token": "y",
+        "etiqueta": "O"
+      },
+      {
+        "token": "especialmente",
+        "etiqueta": "O"
+      },
+      {
+        "token": "en",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Bogotá",
+        "etiqueta": "B-LOC"
+      },
+      {
+        "token": "funcionan",
+        "etiqueta": "O"
+      },
+      {
+        "token": "sus",
+        "etiqueta": "O"
+      },
+      {
+        "token": "oficinas.",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Estas",
+        "etiqueta": "O"
+      },
+      {
+        "token": "ciudades",
+        "etiqueta": "O"
+      },
+      {
+        "token": "tuvieron",
+        "etiqueta": "O"
+      },
+      {
+        "token": "el",
+        "etiqueta": "O"
+      },
+      {
+        "token": "privilegio",
+        "etiqueta": "O"
+      },
+      {
+        "token": "de",
+        "etiqueta": "O"
+      },
+      {
+        "token": "emplear",
+        "etiqueta": "O"
+      },
+      {
+        "token": "más",
+        "etiqueta": "O"
+      },
+      {
+        "token": "de",
+        "etiqueta": "O"
+      },
+      {
+        "token": "1000",
+        "etiqueta": "O"
+      },
+      {
+        "token": "personas",
+        "etiqueta": "O"
+      },
+      {
+        "token": "venidas",
+        "etiqueta": "O"
+      },
+      {
+        "token": "del",
+        "etiqueta": "O"
+      },
+      {
+        "token": "instituto",
+        "etiqueta": "O"
+      },
+      {
+        "token": "colombiano",
+        "etiqueta": "O"
+      },
+      {
+        "token": "del",
+        "etiqueta": "O"
+      },
+      {
+        "token": "café",
+        "etiqueta": "O"
+      }
+    ]
+  },
+  "conclusiones": "BiLSTM base: precision=0.6224, recall=0.6207, F1=0.6216 sobre 1517 oraciones de esp.testb, 9 épocas, mejor val=0.2326.\nBiLSTM+CRF+FastText: precision=0.6948, recall=0.7201, F1=0.7072 sobre 1517 oraciones de esp.testb, 8 épocas, mejor val=4.7725.\nBiLSTM+CRF+CharCNN+FastText: precision=0.7248, recall=0.6519, F1=0.6864 sobre 1517 oraciones de esp.testb, 8 épocas, mejor val=4.9953.\nEl F1 más alto de esta corrida es 0.7072 (BiLSTM+CRF+FastText).\nEl más bajo es 0.6216 (BiLSTM base).",
+  "limitaciones": [
+    "Tope de 25 épocas con early stopping (paciencia 6). El notebook base permite 50.",
+    "El 64.3 % del enunciado es la referencia del docente, no esta corrida.",
+    "JSON generado por scripts/finalize_01_json.py tras corregir la serialización del cierre del notebook."
+  ]
+}

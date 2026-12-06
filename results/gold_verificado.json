@@ -1,0 +1,122 @@
+{
+  "¿Cuál es la tasa de graduación del programa?": {
+    "anclas": [
+      "tasa de graduación"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": " de grado  Tabla 6.1 Tiempo promedio de graduación por año de ingreso  Tabla 6.2. Estudiantes: matriculados, graduados, tasa de graduación  Tabla 6.3. Tasas de deserción por cohorte periodo 2018-1 hasta 2022-2  Tabla 6.4. Estudiantes Beneficiados ASES  Tabla 6.5. Apreciación de estudiantes y profesores sobre el sistema de alertas tempranas del  Programa Acad",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "What is the graduation rate of the Systems Engineering program at Universidad del Valle?": {
+    "anclas": [
+      "tasa de graduación"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": " de grado  Tabla 6.1 Tiempo promedio de graduación por año de ingreso  Tabla 6.2. Estudiantes: matriculados, graduados, tasa de graduación  Tabla 6.3. Tasas de deserción por cohorte periodo 2018-1 hasta 2022-2  Tabla 6.4. Estudiantes Beneficiados ASES  Tabla 6.5. Apreciación de estudiantes y profesores sobre el sistema de alertas tempranas del  Programa Acad",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "¿Qué programas de pregrado ofrece la Escuela de Ingeniería de Sistemas y Computación además del programa de Ingeniería de Sistemas?": {
+    "anclas": [
+      "Tecnología en Desarrollo de Software"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": "Escuela de Ingeniería de Sistemas y Computación  MAURICIO EDUARDO FERNÁNDEZ NARVÁEZ  Director del Programa Académico de Tecnología en Desarrollo de Software  COMITÉ DE REDISEÑO CURRICULAR DE LA EISC  RAÚL ERNESTO GUTIÉRREZ DE PIÑERES  Director de Escuela de Ingeniería de Sistemas y Computación  BEATRIZ EUGENIA FLORIÁN GAVIRIA  Directora de Programa Académico",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "¿Cuáles son los 12 factores de calidad evaluados por el Consejo Nacional de Acreditación (CNA) para la acreditación de alta calidad de programas de pregrado?": {
+    "anclas": [
+      "Consejo Nacional de Acreditación"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": "xterna y las recomendaciones de la Resolución del Ministerio de  Educación Nacional, dentro del marco de referencia del Consejo Nacional de Acreditación,   para los procesos de acreditación.   Las acciones de mejoramiento resultado de la gestión del programa académico, se presentan  en el siguiente documento.   ANÁLISIS DE LA AUTOEVALUACIÓN DEL PROGRAMA ACAD",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "¿Qué establece el Decreto 1330 de 2019 respecto a las condiciones mínimas de calidad para el otorgamiento del registro calificado?": {
+    "anclas": [
+      "Decreto 1330"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": "ico. Esta modificación menor no afectó los créditos totales del programa, ni lo  pertinente a las condiciones 3 y 4 del Decreto 1330 del 25 de julio de 2019 del  Ministerio de Educación Nacional en lo referente a Aspectos Curriculares y  Organización de actividades académicas y proceso formativo. El proceso se radicó en  el Ministerio de Educación Nacional b",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "¿Cuántos profesores de tiempo completo (nombrados) conforman actualmente la planta docente del programa de Ingeniería de Sistemas de la EISC?": {
+    "anclas": [
+      "tiempo completo"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": "icio Eduardo Fernández Narváez en 2024. Estas jubilaciones dejaron dos vacantes  para una convocatoria de profesores de tiempo completo. Ante esta situación, el Claustro  de la Escuela de Ingeniería de Sistemas y Computación decidió priorizar las siguientes         áreas en la convocatoria pública para el nombramiento de profesores en 2024, debido a  su reci",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "¿Cuáles son los grupos de investigación adscritos a la Escuela de Ingeniería de Sistemas y Computación (EISC)?": {
+    "anclas": [
+      "Grupo de Univalle en Inteligencia Artificial"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": "upo de Investigación en  Interacción Humano-Computador (CAMALEON), Grupo de Estudios Doctorales en Informática  (GEDI), Grupo de Univalle en Inteligencia Artificial (GUIA), Multimedia y Visión Computacional,  Grupo de Investigación en Tecnologías de Información y Comunicación (GOTIC). Esto le permite  a los estudiantes involucrarse como monitores en proyecto",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "¿Qué significan las siglas PAIS y cuál es el objetivo general de este programa académico según su Proyecto Educativo?": {
+    "anclas": [
+      "Programa Académico de Ingeniería de Sistemas"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": "ciación del programa académico 113 Factor 12. Recursos físicos  y tecnológicos 123      PRESENTACIÓN   La Dirección del Programa Académico de Ingeniería de Sistemas, trabaja permanentemente  en el desarrollo de actividades académicas y administrativas que permitan fortalecer las  características del programa académico.   Una de las responsabilidades de la Di",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "¿Qué profesores de la EISC están adscritos específicamente al grupo de investigación GUIA (Grupo de Univalle en Inteligencia Artificial)?": {
+    "anclas": [
+      "Grupo de Univalle en Inteligencia Artificial"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": "upo de Investigación en  Interacción Humano-Computador (CAMALEON), Grupo de Estudios Doctorales en Informática  (GEDI), Grupo de Univalle en Inteligencia Artificial (GUIA), Multimedia y Visión Computacional,  Grupo de Investigación en Tecnologías de Información y Comunicación (GOTIC). Esto le permite  a los estudiantes involucrarse como monitores en proyecto",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "¿A qué se atribuye que la tasa de deserción del programa se haya mantenido por debajo del promedio institucional en los últimos periodos?": {
+    "anclas": [
+      "tasa de deserción"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": "r los  riesgos que origina la deserción. En la siguiente figura se presenta el plan de acción a  seguir para reducir la tasa de deserción estudiantil según cada uno de los componentes.           Además, como parte del plan de acción se tienen actividades específicas dentro de unos  objetivos a alcanzar, una técnica, un tiempo, lugar, responsable, con unos re",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "¿Por qué se realizó la reforma curricular del programa de Ingeniería de Sistemas y qué referentes internacionales (ej. ACM/IEEE CC2020) la sustentan?": {
+    "anclas": [
+      "CC2020"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": "........................... 79            VI  LISTADO DE FIGURAS  Figura 1  Nivel de soporte de las 88 competencias del CC2020 sugeridas para currículos  del campo Sistemas de Información ................................................................. 15  Figura 2  Nivel de soporte de las 60 competencias del CC2020 sugeridas para currículos  del campo Inge",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "¿Qué mecanismos y herramientas (ej. Semáforo de Alertas, ASES) utiliza el programa para el seguimiento y la caracterización de estudiantes en riesgo de deserción?": {
+    "anclas": [
+      "Semáforo de Alertas"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": " de  Excepción. Su objetivo es facilitar la adaptación y éxito académico de estos estudiantes. Utilizan  la herramienta Semáforo de Alertas, que analiza deserción y fracaso académico a través de cinco  dimensiones: individual, familiar, académica, económica y de vida universitaria. Cada dimensión  abarca temas específicos que los monitores socioeducativos ut",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "¿Cuáles son los factores de autoevaluación aplicados al programa de Tecnología en Desarrollo de Software (TEDESOFT), adscrito a la misma escuela?": {
+    "anclas": [
+      "Tecnología en Desarrollo de Software"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": "Escuela de Ingeniería de Sistemas y Computación  MAURICIO EDUARDO FERNÁNDEZ NARVÁEZ  Director del Programa Académico de Tecnología en Desarrollo de Software  COMITÉ DE REDISEÑO CURRICULAR DE LA EISC  RAÚL ERNESTO GUTIÉRREZ DE PIÑERES  Director de Escuela de Ingeniería de Sistemas y Computación  BEATRIZ EUGENIA FLORIÁN GAVIRIA  Directora de Programa Académico",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "¿Qué diferencias sustanciales existen entre el Registro Calificado (obligatorio, Decreto 1330 de 2019) y la Acreditación de Alta Calidad (voluntaria, CNA)?": {
+    "anclas": [
+      "Registro Calificado"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": "s de ajustes a la  resolución 047 del 16 de abril de 2020 del Consejo Académico:   1. En el proceso de modificación del registro calificado del programa académico de  Ingeniería de Sistemas Cali que se radicó en el Ministerio de Educación  Nacional el 23 de abril de 2020 bajo el código de proceso en la plataforma  SACES No. 53175 se aprobó con el oficio del ",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  },
+  "¿Cómo contribuye el bienestar universitario (Factor 9) al mejoramiento de la calidad, la permanencia y la graduación (Factor 6) del programa de Ingeniería de Sistemas?": {
+    "anclas": [
+      "Bienestar Universitario"
+    ],
+    "anclas_no_encontradas": [],
+    "evidencia": "rativa    JAIME RICARDO CANTERA KINTZ  Vicerrector de Investigaciones    ANA CLAUDIA SANTAMARÍA GAITÁN  Vicerrectora de Bienestar Universitario    JESÚS ALBERTO HERNÁNDEZ SILVA  Decano de la Facultad de Salud    CARLOS ARTURO LOZANO MONCADA   Decano de la Facultad de Ingeniería    LUIS JAVIER ECHEVERRI VÉLEZ  Decano de la Facultad de Artes Integradas    DARÍ",
+    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+  }
+}

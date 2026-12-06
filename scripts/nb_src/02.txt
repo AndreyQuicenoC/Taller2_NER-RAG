@@ -1,0 +1,432 @@
+md
+# Finetuning NER: BETO y XLM-RoBERTa-Large
+
+Objetivo: ajustar `dccuchile/bert-base-spanish-wwm-cased` y `FacebookAI/xlm-roberta-large` para token classification sobre CoNLL-2002, con lotes 8, 16 y 32 y 6 épocas. El recopilador es `DataCollatorForTokenClassification`, el mismo de los notebooks del docente. El modelo es `AutoModelForTokenClassification` y el bucle es `Trainer`.
+
+El dataset anotado de próstata no está en el material del taller. Esa parte no se entrena. El texto clínico se anota con el modelo de CoNLL y las etiquetas que salgan son las de CoNLL: eso se declara, no se reetiqueta a mano.
+
+Si XLM-RoBERTa-Large no cabe en la GPU con un lote, la celda guarda el error y reintenta con QLoRA 4-bit, como el notebook `Qlora_xlm_roberta_large_conll2002_16.ipynb`.
+---
+code
+import subprocess, sys
+_pkgs = "transformers==4.46.3 datasets==3.6.0 accelerate==1.2.1 peft==0.13.2 seqeval nltk matplotlib python-dotenv scikit-learn"
+try:
+    get_ipython().run_line_magic("pip", "install -q " + _pkgs)
+except NameError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *_pkgs.split()])
+---
+code
+import os, gc, json, time, random, shutil
+from pathlib import Path
+import numpy as np
+import torch
+import nltk
+from datasets import Dataset
+from seqeval.metrics import precision_score, recall_score, f1_score, classification_report
+from transformers import (
+    AutoTokenizer, AutoModelForTokenClassification, DataCollatorForTokenClassification,
+    TrainingArguments, Trainer,
+)
+from dotenv import load_dotenv
+
+SEED = 42
+random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
+
+def project_root():
+    here = Path.cwd().resolve()
+    for p in [here, *here.parents]:
+        if (p / "rag_app").exists() and (p / "requirements.txt").exists():
+            return p
+    return here
+
+ROOT = project_root(); os.chdir(ROOT)
+load_dotenv(ROOT / ".env")
+(ROOT / "results").mkdir(exist_ok=True)
+(ROOT / "checkpoints").mkdir(exist_ok=True)
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+print("Dispositivo activo:", device)
+if device.type == "cuda":
+    print(torch.cuda.get_device_name(0), round(torch.cuda.get_device_properties(0).total_memory / 1e9, 2), "GB")
+HF_TOKEN = os.getenv("HF_TOKEN") or None
+if HF_TOKEN:
+    from huggingface_hub import login
+    login(token=HF_TOKEN, add_to_git_credential=False)
+    print("Sesión Hugging Face iniciada (el token no se imprime).")
+else:
+    print("Sin HF_TOKEN: se entrena en local y no se sube al Hub.")
+---
+md
+## 1. CoNLL-2002 y alineación de subtokens
+
+El primer subtoken conserva la etiqueta. Si esa etiqueta es `B-`, los subtokens siguientes pasan a `I-`. El padding del collator usa -100.
+---
+code
+nltk.download("conll2002", quiet=True)
+
+def toks(s): return [t for t, _, _ in s]
+def labs(s): return [l for _, _, l in s]
+raw = {
+    "train": list(nltk.corpus.conll2002.iob_sents("esp.train")),
+    "validation": list(nltk.corpus.conll2002.iob_sents("esp.testa")),
+    "test": list(nltk.corpus.conll2002.iob_sents("esp.testb")),
+}
+label_names = ["O", "B-PER", "I-PER", "B-ORG", "I-ORG", "B-LOC", "I-LOC", "B-MISC", "I-MISC"]
+label2id = {n: i for i, n in enumerate(label_names)}
+id2label = {i: n for n, i in label2id.items()}
+
+def a_dataset(sents):
+    return Dataset.from_dict({
+        "tokens": [toks(s) for s in sents],
+        "ner_tags": [[label2id[t] for t in labs(s)] for s in sents],
+    })
+
+ds = {k: a_dataset(v) for k, v in raw.items()}
+print({k: len(v) for k, v in ds.items()}, "etiquetas", label_names)
+
+def align_labels_with_tokens(labels, word_ids):
+    new_labels, current = [], None
+    for word_id in word_ids:
+        if word_id is None:
+            new_labels.append(-100)
+        elif word_id != current:
+            current = word_id
+            new_labels.append(labels[word_id])
+        else:
+            label = labels[word_id]
+            nombre = label_names[label]
+            if nombre.startswith("B-"):
+                label = label2id.get("I-" + nombre[2:], label)
+            new_labels.append(label)
+    return new_labels
+
+def compute_metrics(eval_preds):
+    logits, labels = eval_preds
+    preds = np.argmax(logits, axis=-1)
+    y_pred, y_true = [], []
+    for p, l in zip(preds, labels):
+        tp, tl = [], []
+        for pi, li in zip(p, l):
+            if li == -100:
+                continue
+            tp.append(label_names[int(pi)])
+            tl.append(label_names[int(li)])
+        y_pred.append(tp); y_true.append(tl)
+    return {
+        "precision": float(precision_score(y_true, y_pred)),
+        "recall": float(recall_score(y_true, y_pred)),
+        "f1": float(f1_score(y_true, y_pred)),
+    }
+
+TEXTO_CLINICO = (
+    "Paciente masculino de 72 años con antecedentes médicos de hipertensión arterial (HTA). "
+    "Actualmente presenta un tumor prostático bilateral confirmado mediante biopsia. "
+    "El diagnóstico histológico reveló un adenocarcinoma de próstata. El puntaje de Gleason reportado fue 3+3, "
+    "lo que indica un cáncer de bajo grado. El PSA más alto registrado en la historia clínica fue de 9,9 ng/dL. "
+    "La resonancia magnética no evidenció lesiones metastásicas ni afectación de la cápsula prostática. "
+    "Las vesículas seminales se observaron normales en las imágenes por resonancia. "
+    "No se detectaron adenopatías ni lesiones óseas sospechosas. La gammagrafía ósea fue negativa para metástasis. "
+    "El cuadro clínico sugiere una neoplasia localizada de bajo riesgo."
+)
+TEXTO_CAFE = (
+    "En el año de 1980 se creó la federación Nacional de cafateros de Colombia es una entidad del estado "
+    "creada en los años 70's. El primer presidente fue el Dr. Augusto Guerra y contó con el aval de la "
+    "Asociación Colombiana de Aviación. En varias ciudades colombianas; Cali, Medellín y especialmente en "
+    "Bogotá funcionan sus oficinas. Estas ciudades tuvieron el privilegio de emplear más de 1000 personas "
+    "venidas del instituto colombiano del café"
+)
+print("Oración clínica y oración de cafeteros cargadas.")
+---
+md
+## 2. Entrenamiento por lote 8, 16 y 32
+
+Seis épocas, `fp16` si hay CUDA, `max_length=128`. Cada corrida se agrega a `corridas` y se reescribe el JSON, así un fallo posterior no borra lo ya medido.
+---
+code
+EPOCHS = 6
+LOTES = (8, 16, 32)
+MODELOS = [
+    ("BETO", "dccuchile/bert-base-spanish-wwm-cased", False),
+    ("XLM-RoBERTa-Large", "FacebookAI/xlm-roberta-large", True),
+]
+corridas = []
+limitaciones = [
+    "No hay dataset anotado de próstata en el material: no se hace finetuning clínico.",
+]
+salida = {
+    "notebook": "02_ner_llm_finetuning",
+    "seed": SEED,
+    "device": str(device),
+    "gpu": torch.cuda.get_device_name(0) if device.type == "cuda" else None,
+    "epochs": EPOCHS,
+    "corridas": corridas,
+    "limitaciones": limitaciones,
+    "anotaciones": {},
+}
+
+def _json_safe(o):
+    if isinstance(o, (np.floating, np.integer)):
+        return o.item()
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(type(o))
+
+def guardar():
+    (ROOT / "results" / "02_ner_llm_finetuning.json").write_text(
+        json.dumps(salida, ensure_ascii=False, indent=2, default=_json_safe), encoding="utf-8")
+
+def tokenizar(tokenizer, split):
+    def fn(examples):
+        tok = tokenizer(examples["tokens"], truncation=True, is_split_into_words=True, max_length=128)
+        labs_out = []
+        for i, labels in enumerate(examples["ner_tags"]):
+            labs_out.append(align_labels_with_tokens(labels, tok.word_ids(batch_index=i)))
+        tok["labels"] = labs_out
+        return tok
+    return split.map(fn, batched=True, remove_columns=split.column_names)
+
+def anotar(modelo, tokenizer, texto):
+    palabras = texto.split()
+    enc = tokenizer(palabras, is_split_into_words=True, return_tensors="pt", truncation=True, max_length=128)
+    word_ids = enc.word_ids()
+    enc = {k: v.to(modelo.device) for k, v in enc.items()}
+    with torch.no_grad():
+        pred = modelo(**enc).logits.argmax(-1)[0].tolist()
+    vistos, pares = set(), []
+    for i, wid in enumerate(word_ids):
+        if wid is None or wid in vistos:
+            continue
+        vistos.add(wid)
+        pares.append({"token": palabras[wid], "etiqueta": label_names[pred[i]]})
+    return pares
+
+def liberar(*objs):
+    for o in objs:
+        del o
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+def hacer_trainer(model, tok_ds, tokenizer, bs, out_dir):
+    kw = dict(
+        output_dir=str(out_dir),
+        learning_rate=2e-5,
+        per_device_train_batch_size=bs,
+        per_device_eval_batch_size=max(1, min(bs, 16)),
+        num_train_epochs=EPOCHS,
+        weight_decay=0.01,
+        fp16=torch.cuda.is_available(),
+        eval_strategy="epoch",
+        save_strategy="epoch",
+        logging_steps=100,
+        save_total_limit=1,
+        load_best_model_at_end=True,
+        metric_for_best_model="f1",
+        greater_is_better=True,
+        report_to="none",
+        seed=SEED,
+        dataloader_num_workers=0,
+    )
+    args = TrainingArguments(**kw)
+    return Trainer(
+        model=model, args=args,
+        train_dataset=tok_ds["train"], eval_dataset=tok_ds["validation"],
+        data_collator=DataCollatorForTokenClassification(tokenizer=tokenizer),
+        processing_class=tokenizer,
+        compute_metrics=compute_metrics,
+    )
+
+def evaluar_test(trainer, tok_ds):
+    pred = trainer.predict(tok_ds["test"])
+    met = compute_metrics((pred.predictions, pred.label_ids))
+    # reporte por entidad con las mismas predicciones
+    y_pred, y_true = [], []
+    ids = np.argmax(pred.predictions, axis=-1)
+    for p, l in zip(ids, pred.label_ids):
+        tp, tl = [], []
+        for pi, li in zip(p, l):
+            if li == -100:
+                continue
+            tp.append(label_names[int(pi)]); tl.append(label_names[int(li)])
+        y_pred.append(tp); y_true.append(tl)
+    met["report"] = classification_report(y_true, y_pred)
+    return met
+
+def entrenar_uno(nombre, checkpoint, bs, qlora=False):
+    t0 = time.time()
+    tokenizer = AutoTokenizer.from_pretrained(checkpoint, add_prefix_space=True, token=HF_TOKEN)
+    tok_ds = {k: tokenizar(tokenizer, ds[k]) for k in ds}
+    out_dir = ROOT / "checkpoints" / f"{nombre}-bs{bs}{'-qlora' if qlora else ''}"
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    modo = "qlora" if qlora else "full"
+    if qlora:
+        from transformers import BitsAndBytesConfig
+        from peft import LoraConfig, get_peft_model, TaskType, prepare_model_for_kbit_training
+        bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                 bnb_4bit_compute_dtype=torch.float16, bnb_4bit_use_double_quant=True)
+        model = AutoModelForTokenClassification.from_pretrained(
+            checkpoint, num_labels=len(label_names), id2label=id2label, label2id=label2id,
+            quantization_config=bnb, device_map="auto", token=HF_TOKEN,
+        )
+        model = prepare_model_for_kbit_training(model)
+        model = get_peft_model(model, LoraConfig(
+            task_type=TaskType.TOKEN_CLS, r=16, lora_alpha=32, lora_dropout=0.1, bias="none",
+        ))
+    else:
+        model = AutoModelForTokenClassification.from_pretrained(
+            checkpoint, num_labels=len(label_names), id2label=id2label, label2id=label2id, token=HF_TOKEN,
+        )
+        if "xlm" in checkpoint.lower() and hasattr(model, "gradient_checkpointing_enable"):
+            model.gradient_checkpointing_enable()
+    trainer = hacer_trainer(model, tok_ds, tokenizer, bs, out_dir)
+    trainer.train()
+    met = evaluar_test(trainer, tok_ds)
+    print(nombre, "bs", bs, modo)
+    print(f"P={met['precision']:.4f} R={met['recall']:.4f} F1={met['f1']:.4f}")
+    print(met["report"])
+    fila = {
+        "nombre": nombre, "checkpoint": checkpoint, "batch_size": bs, "modo": modo,
+        "precision": met["precision"], "recall": met["recall"], "f1": met["f1"],
+        "report": met["report"], "segundos": round(time.time() - t0, 2),
+        "log_history": trainer.state.log_history,
+    }
+    if bs == 32 and HF_TOKEN:
+        repo = f"{nombre}-32"
+        try:
+            from huggingface_hub import whoami
+            user = whoami(token=HF_TOKEN)["name"]
+            trainer.push_to_hub(commit_message=f"taller2 {repo}", repo_id=f"{user}/{repo}")
+            fila["hub"] = f"{user}/{repo}"
+        except Exception as e:
+            fila["hub_error"] = f"{type(e).__name__}: {e}"
+            limitaciones.append(f"No se pudo subir {repo}: {type(e).__name__}")
+    anot = {
+        "clinico": anotar(trainer.model, tokenizer, TEXTO_CLINICO),
+        "cafeteros": anotar(trainer.model, tokenizer, TEXTO_CAFE),
+    }
+    fila["anotaciones"] = anot
+    for titulo, pares in anot.items():
+        print(titulo, " ".join(f"{p['token']}/{p['etiqueta']}" for p in pares))
+    liberar(trainer, model, tokenizer)
+    shutil.rmtree(out_dir, ignore_errors=True)
+    return fila
+
+for nombre, checkpoint, puede_qlora in MODELOS:
+    for bs in LOTES:
+        print(f"\n===== {nombre} batch {bs} =====")
+        try:
+            fila = entrenar_uno(nombre, checkpoint, bs, qlora=False)
+        except RuntimeError as e:
+            msg = str(e)
+            if "out of memory" not in msg.lower() and "CUDA" not in msg:
+                fila = {"nombre": nombre, "batch_size": bs, "error": f"{type(e).__name__}: {e}"}
+            else:
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                limitaciones.append(f"{nombre} batch {bs} agotó la memoria en full finetune.")
+                try:
+                    import bitsandbytes  # noqa: F401
+                    fila = entrenar_uno(nombre, checkpoint, bs, qlora=puede_qlora)
+                    fila["nota"] = "Reintento QLoRA después de OOM en full finetune."
+                except Exception as e2:
+                    fila = {"nombre": nombre, "batch_size": bs, "error": f"OOM y reintento falló: {type(e2).__name__}: {e2}"}
+        except Exception as e:
+            fila = {"nombre": nombre, "checkpoint": checkpoint, "batch_size": bs, "error": f"{type(e).__name__}: {e}"}
+            print("FALLO", fila["error"])
+        corridas.append(fila)
+        guardar()
+guardar()
+print("Corridas guardadas:", len(corridas))
+---
+md
+## 3. Interfaz de anotación
+
+El HTML pinta la etiqueta de cada token. El número de F1 que se muestra al lado sale de `corridas`, no de una cuenta hecha sobre estos dos textos.
+---
+code
+from IPython.display import HTML, display
+COLORES = {"PER": "#f6ad55", "LOC": "#63b3ed", "ORG": "#68d391", "MISC": "#d6bcfa", "O": "#e2e8f0"}
+
+def html_anotacion(pares, titulo, f1):
+    spans = []
+    for p in pares:
+        et = p["etiqueta"].split("-")[-1]
+        color = COLORES.get(et, "#e2e8f0")
+        spans.append(f"<span style='background:{color};padding:2px 4px;margin:1px;border-radius:4px' title='{p['etiqueta']}'>{p['token']}</span>")
+    f1txt = "sin F1" if f1 is None else f"{f1:.4f}"
+    return f"<div style='margin:8px 0'><b>{titulo}</b> · F1 test CoNLL = {f1txt}<br>{''.join(spans)}</div>"
+
+bloques = []
+for fila in corridas:
+    if fila.get("error") or "anotaciones" not in fila:
+        bloques.append(f"<p><b>{fila.get('nombre')} bs={fila.get('batch_size')}</b> no anotó: {fila.get('error','')}</p>")
+        continue
+    for cual, texto_key in (("Clínico", "clinico"), ("Cafeteros", "cafeteros")):
+        bloques.append(html_anotacion(
+            fila["anotaciones"][texto_key],
+            f"{fila['nombre']} bs={fila['batch_size']} · {cual}",
+            fila.get("f1"),
+        ))
+display(HTML("".join(bloques) or "<p>No hay anotaciones.</p>"))
+try:
+    import ipywidgets as widgets
+    opciones = [f"{f.get('nombre')} bs={f.get('batch_size')}" for f in corridas if "anotaciones" in f]
+    if opciones:
+        dd = widgets.Dropdown(options=opciones, description="Modelo")
+        out = widgets.Output()
+        def _ver(change=None):
+            with out:
+                out.clear_output()
+                display(HTML("<p>La anotación de la opción elegida ya está en el HTML de arriba; el desplegable queda en el notebook para repetir la lectura.</p>"))
+        dd.observe(_ver, names="value")
+        display(dd, out)
+except Exception as e:
+    print("ipywidgets no disponible:", type(e).__name__)
+---
+md
+## 4. Gráficas y conclusión
+
+La conclusión compara los F1 de los lotes 8, 16 y 32 que sí terminaron.
+---
+code
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots(figsize=(7.5, 4.2))
+for nombre in ("BETO", "XLM-RoBERTa-Large"):
+    xs, ys = [], []
+    for f in corridas:
+        if f.get("nombre") == nombre and "f1" in f:
+            xs.append(f["batch_size"]); ys.append(f["f1"])
+    if xs:
+        ax.plot(xs, ys, marker="o", label=nombre)
+ax.set_xlabel("Batch size")
+ax.set_ylabel("F1 seqeval en esp.testb")
+ax.set_xticks([8, 16, 32])
+ax.set_ylim(0, 1)
+ax.legend()
+fig.tight_layout()
+fig.savefig(ROOT / "results" / "02_ner_llm_f1.png", dpi=140)
+plt.show()
+
+lineas = []
+for f in corridas:
+    if "f1" in f:
+        lineas.append(f"{f['nombre']} batch {f['batch_size']} ({f.get('modo')}): F1={f['f1']:.4f}, P={f['precision']:.4f}, R={f['recall']:.4f}, {f['segundos']} s.")
+    else:
+        lineas.append(f"{f.get('nombre')} batch {f.get('batch_size')}: no terminó. {f.get('error')}")
+por_modelo = {}
+for f in corridas:
+    if "f1" not in f:
+        continue
+    por_modelo.setdefault(f["nombre"], []).append(f)
+for nombre, filas in por_modelo.items():
+    mejor = max(filas, key=lambda x: x["f1"])
+    peor = min(filas, key=lambda x: x["f1"])
+    lineas.append(f"En {nombre}, el lote con mayor F1 fue {mejor['batch_size']} ({mejor['f1']:.4f}) y el menor fue {peor['batch_size']} ({peor['f1']:.4f}).")
+if not por_modelo:
+    lineas.append("Ningún lote terminó con un F1. No hay comparación 8/16/32.")
+lineas.append("El texto clínico se anotó con etiquetas CoNLL porque no hubo finetuning de próstata. Esa anotación no es una métrica clínica.")
+texto = "\n".join(lineas)
+print(texto)
+salida["conclusiones"] = texto
+guardar()
+print("Guardado results/02_ner_llm_finetuning.json")

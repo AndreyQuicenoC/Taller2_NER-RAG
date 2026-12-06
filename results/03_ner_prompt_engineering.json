@@ -1,0 +1,96 @@
+{
+  "notebook": "03_ner_prompt_engineering",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "seed": null,
+  "bitsandbytes": true,
+  "categorias": [
+    "Edad y sexo del paciente",
+    "Biomarcadores",
+    "Tipo de cáncer",
+    "Cirugías",
+    "Edad del paciente",
+    "Diagnóstico",
+    "Hallazgos de imágenes",
+    "Exámenes realizados",
+    "Antecedentes médicos",
+    "Resultados de laboratorios",
+    "Tratamiento y medicación"
+  ],
+  "modelos": [
+    {
+      "nombre": "Mistral-7B-Instruct-v0.2",
+      "model_id": "mistralai/Mistral-7B-Instruct-v0.2",
+      "plantilla": "mistral",
+      "cuantizacion": "8bit",
+      "avisos_carga": [],
+      "segundos": 787.0,
+      "respuesta": "[{\"categoria\": \"Sexo\", \"texto\": \"masculino\"}, {\"categoria\": \"Edad\", \"texto\": \"72 años\"}, {\"categoria\": \"Antecedentes médicos\", \"texto\": \"hipertensión arterial (HTA)\"}, {\"categoria\": \"Tipo de cáncer\", \"texto\": \"adenocarcinoma de próstata\"}, {\"categoria\": \"Diagnóstico\", \"texto\": \"cáncer de bajo grado\"}, {\"categoria\": \"Biomarcadores\", \"texto\": \"PSA: 9,9 ng/dL\"}, {\"categoria\": \"Hallazgos de imágenes\", \"texto\": \"no lesiones metastásicas, no afectación de la cápsula prostática, normales vesículas seminales\"}, {\"categoria\": \"Exámenes realizados\", \"texto\": \"biopsia, resonancia magnética, gammagrafía ósea\"}]",
+      "entidades": [
+        {
+          "categoria": "Sexo",
+          "texto": "masculino"
+        },
+        {
+          "categoria": "Edad",
+          "texto": "72 años"
+        },
+        {
+          "categoria": "Antecedentes médicos",
+          "texto": "hipertensión arterial (HTA)"
+        },
+        {
+          "categoria": "Tipo de cáncer",
+          "texto": "adenocarcinoma de próstata"
+        },
+        {
+          "categoria": "Diagnóstico",
+          "texto": "cáncer de bajo grado"
+        },
+        {
+          "categoria": "Biomarcadores",
+          "texto": "PSA: 9,9 ng/dL"
+        },
+        {
+          "categoria": "Hallazgos de imágenes",
+          "texto": "no lesiones metastásicas, no afectación de la cápsula prostática, normales vesículas seminales"
+        },
+        {
+          "categoria": "Exámenes realizados",
+          "texto": "biopsia, resonancia magnética, gammagrafía ósea"
+        }
+      ],
+      "n_entidades": 8
+    },
+    {
+      "nombre": "Gemma-2-2B-it",
+      "model_id": "google/gemma-2-2b-it",
+      "plantilla": "gemma",
+      "error": "OSError: You are trying to access a gated repo.\nMake sure to have access to it at https://huggingface.co/google/gemma-2-2b-it.\n403 Client Error. (Request ID: Root=1-6b15e4e8-3529d3820ca0a9456a841e76;3776c730-b50b-4453-81de-7dc7b116a116)\n\nCannot access gated repo for url https://huggingface.co/google/gemma-2-2b-it/resolve/main/config.json.\nAccess to model google/gemma-2-2b-it is restricted and you are not in the authorized list. Visit https://huggingface.co/google/gemma-2-2b-it to ask for access.",
+      "segundos": 0.34
+    },
+    {
+      "nombre": "Llama-3.2-3B-Instruct",
+      "model_id": "meta-llama/Llama-3.2-3B-Instruct",
+      "plantilla": "llama",
+      "error": "OSError: You are trying to access a gated repo.\nMake sure to have access to it at https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct.\n403 Client Error. (Request ID: Root=1-6b15e4e9-2b6c0ce06f3cca50072fb211;44d94e5c-14f9-4ec5-b81d-216e8a601bf1)\n\nCannot access gated repo for url https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct/resolve/main/config.json.\nAccess to model meta-llama/Llama-3.2-3B-Instruct is restricted and you are not in the authorized list. Visit https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct to ask for access.",
+      "segundos": 0.23
+    },
+    {
+      "nombre": "DeepSeek-R1-Distill-Qwen-1.5B",
+      "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+      "plantilla": "deepseek",
+      "cuantizacion": "8bit",
+      "avisos_carga": [],
+      "segundos": 296.74,
+      "respuesta": "Comentario: \n¡Hola! En el texto proporcionado, hay varias categorías que se pueden extractar de manera estructurada. Primero, el \"Diagnóstico\" es claro, ya que se menciona que el diagóstico histológico reveló un adenocarcinoma de próstata. Luego, el \"C category permitida\" incluye \"C category permitida\" como \"C category permitida\", pero en el texto se menciona que el \"Gleason score\" es 3+3, lo que indica un cáncer de bajo grado. Por lo tanto, el \"Gleason score\" también debe ser incluido. Además, el \"Exámenes realizados\" es claro, ya que se menciona que el PSa fue de 9,9 ng/dL. Luego, el \"Tratamiento y medicación\" también es claro, ya que se menciona que el tumor prostático fue confirmado mediante biopsia. Finalmente, el \"Tratamiento y medicación\" también se menciona que el tumor prostático fue confirmado mediante biopsia. Por lo tanto, la lista de categorías permitidas incluiría: Diagnóstico, Gleason score, Exámenes realizados, Tratamiento y medicación, y las demás categorías como Antecedentes médicos y Resultados de laboratorios. Sin embargo, el usuario menciona que no deba crear entities que no estén escritos, por lo que solo debe incluir las categorías que se mencionan en el texto. Por lo tanto, la lista de categorías permitidas incluiría: Diagnóstico, Gleason score, Exámenes realizados, Tratamiento y medicación, Antecedentes médicos, y Resultados de laboratorios. Ahora, para cada categorized, necesito extraer el texto correspondiente del cuadro clínico. Por ejemplo, el \"Diagnóstico\" es \"adenocarcinoma de próstata\", el \"Gleason score\" es \"3+3\", el \"Exámenes realizados\" es \"9,9 ng/dL\", el \"Tratamiento y medicación\" es \"biopsia\", y así sucesivamente. Por lo tanto, la respuesta debe incluir una lista de objetos, cada uno con la categoria",
+      "entidades": null,
+      "n_entidades": null
+    }
+  ],
+  "conclusiones": "Mistral-7B-Instruct-v0.2 cargó en modo 8bit en 787.0 s y devolvió n_entidades=8 (null si el JSON no parseó).\nGemma-2-2B-it (google/gemma-2-2b-it) no produjo extracción. Error: OSError: You are trying to access a gated repo.\nMake sure to have access to it at https://huggingface.co/google/gemma-2-2b-it.\n403 Client Error. (Request ID: Root=1-6b15e4e8-3529d3820ca0a9456a841e76;3776c730-b50b-4453-81de-7dc7b116a116)\n\nCannot access gated repo for url https://huggingface.co/google\nLlama-3.2-3B-Instruct (meta-llama/Llama-3.2-3B-Instruct) no produjo extracción. Error: OSError: You are trying to access a gated repo.\nMake sure to have access to it at https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct.\n403 Client Error. (Request ID: Root=1-6b15e4e9-2b6c0ce06f3cca50072fb211;44d94e5c-14f9-4ec5-b81d-216e8a601bf1)\n\nCannot access gated repo for url https://huggingfa\nDeepSeek-R1-Distill-Qwen-1.5B cargó en modo 8bit en 296.74 s y devolvió n_entidades=None (null si el JSON no parseó).\nQuien más entidades JSON devolvió fue Mistral-7B-Instruct-v0.2 con 8. Eso cuenta ítems parseados, no aciertos clínicos.",
+  "limitaciones": [
+    "Gemma usado: google/gemma-2-2b-it. DeepSeek usado: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B. Son los tamaños que pueden intentar cargarse en 12 GB; si la carga falla, el error queda en el JSON.",
+    "El conteo de entidades es el largo del JSON parseado, no una métrica contra un gold clínico."
+  ]
+}
