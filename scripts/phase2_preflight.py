@@ -41,11 +41,22 @@ def main():
     except Exception as e:
         rep["checks"]["gpu"] = {"cuda": False, "error": f"{type(e).__name__}: {e}"}
 
-    pdf_dir = ROOT.parent / "base" / "Tarea-RAG" / "pdfs"
-    pdfs = sorted(pdf_dir.glob("*.pdf")) if pdf_dir.exists() else []
-    rep["checks"]["corpus_cna"] = {"dir": str(pdf_dir), "existe": pdf_dir.exists(), "n_pdf": len(pdfs)}
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from rag_app.rag_basico_ejercicio import PDF_DIR_DEFAULT
 
-    prostata = list((ROOT / "data").glob("prostata*")) + list((ROOT.parent / "base").rglob("*prostat*"))
+    pdf_dir = PDF_DIR_DEFAULT
+    pdfs = sorted(pdf_dir.glob("*.pdf")) if pdf_dir.exists() else []
+    rep["checks"]["corpus_cna"] = {
+        "dir": str(pdf_dir),
+        "dir_relativo": str(pdf_dir.relative_to(ROOT)) if pdf_dir.is_relative_to(ROOT) else str(pdf_dir),
+        "existe": pdf_dir.exists(),
+        "n_pdf": len(pdfs),
+    }
+
+    prostata = list((ROOT / "data").glob("prostata*"))
+    for rel in ("rag_app/data", "data"):
+        prostata.extend((ROOT / rel).glob("*prostat*"))
     rep["checks"]["dataset_prostata"] = {
         "encontrado": bool(prostata),
         "rutas": [str(p) for p in prostata[:8]],

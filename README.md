@@ -35,7 +35,7 @@ copy .env.example .env
 streamlit run rag_app/rag_basico_ejercicio.py
 ```
 
-Los PDF del CNA se leen desde `../base/Tarea-RAG/pdfs`. Sin `OPENROUTER_API_KEY` la app sigue en modo recuperación u Ollama. En este equipo la DLL de `faiss-cpu` la bloquea el Control de aplicaciones; el motor FAISS usa producto interno exacto en NumPy y lo anota en `faiss_backend`.
+Los PDF del CNA van en `rag_app/pdfs/` (o define `PDF_DIR` en `.env`, relativa a la raíz del repo). Sin `OPENROUTER_API_KEY` la app sigue en modo recuperación u Ollama. En este equipo la DLL de `faiss-cpu` la bloquea el Control de aplicaciones; el motor FAISS usa producto interno exacto en NumPy y lo anota en `faiss_backend`.
 
 ## Colab
 

@@ -1,5 +1,5 @@
 {
-  "fuente": "base/Tarea-RAG/preguntas-testeo.txt",
+  "fuente": "rag_app/data/preguntas_testeo.json",
   "nota": "El archivo del docente lista preguntas y no incluye respuestas esperadas. Las evidencias literales, si existen, se verifican contra el corpus y se guardan en results/gold_verificado.json. No se inventan respuestas.",
   "pregunta_fija": "¿Cuál es la tasa de graduación del programa?",
   "pregunta_ingles": "What is the graduation rate of the Systems Engineering program at Universidad del Valle?",

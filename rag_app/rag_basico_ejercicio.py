@@ -22,10 +22,14 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 
-PDF_DIR_DEFAULT = Path(os.getenv(
-    "PDF_DIR",
-    str(ROOT.parent / "base" / "Tarea-RAG" / "pdfs"),
-))
+def resolve_pdf_dir() -> Path:
+    """Ruta del corpus PDF: relativa a ROOT o absoluta si PDF_DIR lo indica."""
+    raw = (os.getenv("PDF_DIR") or "rag_app/pdfs").strip()
+    p = Path(raw)
+    return p.resolve() if p.is_absolute() else (ROOT / p).resolve()
+
+
+PDF_DIR_DEFAULT = resolve_pdf_dir()
 GOLD_PATH = ROOT / "results" / "gold_verificado.json"
 PREGUNTAS_PATH = ROOT / "rag_app" / "data" / "preguntas_testeo.json"
 
