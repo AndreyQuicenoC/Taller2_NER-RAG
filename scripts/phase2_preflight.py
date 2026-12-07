@@ -102,10 +102,45 @@ def main():
         rep["checks"]["ollama"] = {"ok": False, "error": f"{type(e).__name__}: {e}"}
 
     try:
-        import bitsandbytes  # noqa: F401
-        rep["checks"]["bitsandbytes"] = {"ok": True}
+        import bitsandbytes as bnb
+        rep["checks"]["bitsandbytes"] = {
+            "ok": True,
+            "version": getattr(bnb, "__version__", None),
+        }
     except Exception as e:
         rep["checks"]["bitsandbytes"] = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+
+    if rep["checks"].get("gpu", {}).get("cuda"):
+        try:
+            import torch
+            rep["checks"]["cuda"] = {
+                "torch_cuda": torch.version.cuda,
+                "cudnn": torch.backends.cudnn.version(),
+            }
+        except Exception as e:
+            rep["checks"]["cuda"] = {"error": f"{type(e).__name__}: {e}"}
+
+    hf_tok = os.getenv("HF_TOKEN", "").strip()
+    rep["checks"]["huggingface_gated"] = {}
+    if hf_tok:
+        try:
+            from huggingface_hub import model_info
+            for mid in (
+                "google/gemma-2-2b-it",
+                "meta-llama/Llama-3.2-3B-Instruct",
+            ):
+                try:
+                    model_info(mid, token=hf_tok)
+                    rep["checks"]["huggingface_gated"][mid] = {"ok": True}
+                except Exception as e:
+                    rep["checks"]["huggingface_gated"][mid] = {
+                        "ok": False,
+                        "error": f"{type(e).__name__}: {e}",
+                    }
+        except Exception as e:
+            rep["checks"]["huggingface_gated"] = {"error": f"{type(e).__name__}: {e}"}
+    else:
+        rep["checks"]["huggingface_gated"]["nota"] = "sin HF_TOKEN"
 
     # Qué se ejecutará
     gpu = rep["checks"].get("gpu", {}).get("cuda", False)

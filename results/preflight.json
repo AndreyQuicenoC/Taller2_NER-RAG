@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T13:02:01",
+  "timestamp": "2026-12-07T11:32:11",
   "checks": {
     "HF_TOKEN": {
       "presente": true
@@ -33,15 +33,15 @@
       "nota": "El material del taller no incluye el dataset anotado de próstata; solo el texto clínico de prueba."
     },
     "fasttext": {
-      "vec": false,
+      "vec": true,
       "gz": true,
       "gz_bytes": 1285580896,
-      "vec_bytes": 0
+      "vec_bytes": 4518599678
     },
-    "disco_libre_gb": 42.7,
+    "disco_libre_gb": 30.24,
     "qdrant_cloud": {
-      "ok": true,
-      "n_colecciones": 0
+      "ok": false,
+      "error": "ResponseHandlingException: [Errno 11001] getaddrinfo failed"
     },
     "openrouter": {
       "ok": true,
@@ -61,25 +61,38 @@
       ]
     },
     "bitsandbytes": {
-      "ok": false,
-      "error": "ModuleNotFoundError: No module named 'bitsandbytes'"
+      "ok": true,
+      "version": "0.50.2"
+    },
+    "cuda": {
+      "torch_cuda": "12.8",
+      "cudnn": 91900
+    },
+    "huggingface_gated": {
+      "google/gemma-2-2b-it": {
+        "ok": false,
+        "error": "ConnectionError: (MaxRetryError('HTTPSConnectionPool(host=\\'huggingface.co\\', port=443): Max retries exceeded with url: /api/models/google/gemma-2-2b-it (Caused by NameResolutionError(\"HTTPSConnection(host=\\'huggingface.co\\', port=443): Failed to resolve \\'huggingface.co\\' ([Errno 11001] getaddrinfo failed)\"))'), '(Request ID: b0281231-73ba-40e3-99a1-bf7b3a02d196)')"
+      },
+      "meta-llama/Llama-3.2-3B-Instruct": {
+        "ok": true
+      }
     }
   },
   "plan": {
     "rag_retrieval": true,
     "rag_generacion_openrouter": true,
-    "rag_qdrant_cloud": true,
+    "rag_qdrant_cloud": false,
     "rag_ollama": true,
     "ner_bilstm": true,
     "ner_beto": true,
     "ner_xlm_roberta": true,
     "ner_prostata": false,
-    "ner_prompt_llms": false,
+    "ner_prompt_llms": true,
     "fasttext": true
   },
   "razones": [
     "No hay dataset anotado de próstata en el material: ese finetuning no se ejecuta.",
-    "Sin bitsandbytes o sin GPU no se cuantizan los LLM generativos; el notebook lo intentará y registrará el error real."
+    "Qdrant Cloud no quedó verificado; el barrido igual construye Qdrant en memoria y anota el fallo de Cloud si ocurre."
   ],
-  "elapsed_sec": 6.06
+  "elapsed_sec": 12.77
 }

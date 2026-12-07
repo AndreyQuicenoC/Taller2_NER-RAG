@@ -24,20 +24,16 @@
       "plantilla": "mistral",
       "cuantizacion": "8bit",
       "avisos_carga": [],
-      "segundos": 787.0,
-      "respuesta": "[{\"categoria\": \"Sexo\", \"texto\": \"masculino\"}, {\"categoria\": \"Edad\", \"texto\": \"72 años\"}, {\"categoria\": \"Antecedentes médicos\", \"texto\": \"hipertensión arterial (HTA)\"}, {\"categoria\": \"Tipo de cáncer\", \"texto\": \"adenocarcinoma de próstata\"}, {\"categoria\": \"Diagnóstico\", \"texto\": \"cáncer de bajo grado\"}, {\"categoria\": \"Biomarcadores\", \"texto\": \"PSA: 9,9 ng/dL\"}, {\"categoria\": \"Hallazgos de imágenes\", \"texto\": \"no lesiones metastásicas, no afectación de la cápsula prostática, normales vesículas seminales\"}, {\"categoria\": \"Exámenes realizados\", \"texto\": \"biopsia, resonancia magnética, gammagrafía ósea\"}]",
+      "segundos": 72.61,
+      "respuesta": "[\n  {\n    \"categoria\": \"Edad y sexo del paciente\",\n    \"texto\": \"Paciente masculino de 72 años\"\n  },\n  {\n    \"categoria\": \"Antecedentes médicos\",\n    \"texto\": \"Antecedentes médicos de hipertensión arterial (HTA)\"\n  },\n  {\n    \"categoria\": \"Tipo de cáncer\",\n    \"texto\": \"adenocarcinoma de próstata\"\n  },\n  {\n    \"categoria\": \"Diagnóstico\",\n    \"texto\": \"diagnóstico histológico\"\n  },\n  {\n    \"categoria\": \"Tipo de cáncer\",\n    \"texto\": \"cáncer de bajo grado\"\n  },\n  {\n    \"categoria\": \"Biomarcadores\",\n    \"texto\": \"PSA más alto registrado en la historia clínica: 9,9 ng/dL\"\n  },\n  {\n    \"categoria\": \"Hallazgos de imágenes\",\n    \"texto\": \"no se detectaron adenopatías ni lesiones óseas sospechosas\"\n  },\n  {\n    \"categoria\": \"Exámenes realizados\",\n    \"texto\": \"resonancia magnética, gammagrafía ósea\"\n  },\n  {\n    \"categoria\": \"Resultados de laboratorios\",\n    \"texto\": \"PSA\"\n  },\n  {\n    \"categoria\": \"Tratamiento y medicación\",\n    \"texto\": \"no especificado\"\n  }\n]",
       "entidades": [
         {
-          "categoria": "Sexo",
-          "texto": "masculino"
-        },
-        {
-          "categoria": "Edad",
-          "texto": "72 años"
+          "categoria": "Edad y sexo del paciente",
+          "texto": "Paciente masculino de 72 años"
         },
         {
           "categoria": "Antecedentes médicos",
-          "texto": "hipertensión arterial (HTA)"
+          "texto": "Antecedentes médicos de hipertensión arterial (HTA)"
         },
         {
           "categoria": "Tipo de cáncer",
@@ -45,36 +41,130 @@
         },
         {
           "categoria": "Diagnóstico",
+          "texto": "diagnóstico histológico"
+        },
+        {
+          "categoria": "Tipo de cáncer",
           "texto": "cáncer de bajo grado"
         },
         {
           "categoria": "Biomarcadores",
-          "texto": "PSA: 9,9 ng/dL"
+          "texto": "PSA más alto registrado en la historia clínica: 9,9 ng/dL"
         },
         {
           "categoria": "Hallazgos de imágenes",
-          "texto": "no lesiones metastásicas, no afectación de la cápsula prostática, normales vesículas seminales"
+          "texto": "no se detectaron adenopatías ni lesiones óseas sospechosas"
         },
         {
           "categoria": "Exámenes realizados",
-          "texto": "biopsia, resonancia magnética, gammagrafía ósea"
+          "texto": "resonancia magnética, gammagrafía ósea"
+        },
+        {
+          "categoria": "Resultados de laboratorios",
+          "texto": "PSA"
+        },
+        {
+          "categoria": "Tratamiento y medicación",
+          "texto": "no especificado"
         }
       ],
-      "n_entidades": 8
+      "n_entidades": 10
     },
     {
       "nombre": "Gemma-2-2B-it",
       "model_id": "google/gemma-2-2b-it",
       "plantilla": "gemma",
-      "error": "OSError: You are trying to access a gated repo.\nMake sure to have access to it at https://huggingface.co/google/gemma-2-2b-it.\n403 Client Error. (Request ID: Root=1-6b15e4e8-3529d3820ca0a9456a841e76;3776c730-b50b-4453-81de-7dc7b116a116)\n\nCannot access gated repo for url https://huggingface.co/google/gemma-2-2b-it/resolve/main/config.json.\nAccess to model google/gemma-2-2b-it is restricted and you are not in the authorized list. Visit https://huggingface.co/google/gemma-2-2b-it to ask for access.",
-      "segundos": 0.34
+      "cuantizacion": "8bit",
+      "avisos_carga": [],
+      "segundos": 133.34,
+      "respuesta": "```json\n[\n  {\n    \"categoria\": \"Edad y sexo del paciente\",\n    \"texto\": \"Paciente masculino de 72 años\"\n  },\n  {\n    \"categoria\": \"Antecedentes médicos\",\n    \"texto\": \"antecedentes médicos de hipertensión arterial (HTA)\"\n  },\n  {\n    \"categoria\": \"Tipo de cáncer\",\n    \"texto\": \"tumor prostático bilateral\"\n  },\n  {\n    \"categoria\": \"Biomarcadores\",\n    \"texto\": \"PSA más alto registrado en la historia clínica fue de 9,9 ng/dL\"\n  },\n  {\n    \"categoria\": \"Cirugías\",\n    \"texto\": \"biopsia\"\n  },\n  {\n    \"categoria\": \"Diagnóstico\",\n    \"texto\": \"un tumor prostático bilateral confirmado mediante biopsia\"\n  },\n  {\n    \"categoria\": \"Hallazgos de imágenes\",\n    \"texto\": \"resonancia magnética no evidenció lesiones metastásicas ni afectación de la cápsula prostática\"\n  },\n  {\n    \"categoria\": \"Exámenes realizados\",\n    \"texto\": \"resonancia magnética, gammagrafía ósea\"\n  },\n  {\n    \"categoria\": \"Resultados de laboratorios\",\n    \"texto\": \"PSA más alto registrado en la historia clínica fue de 9,9 ng/dL\"\n  },\n  {\n    \"categoria\": \"Tratamiento y medicación\",\n    \"texto\": \"no se menciona tratamiento o medicación\"\n  }\n]\n```",
+      "entidades": [
+        {
+          "categoria": "Edad y sexo del paciente",
+          "texto": "Paciente masculino de 72 años"
+        },
+        {
+          "categoria": "Antecedentes médicos",
+          "texto": "antecedentes médicos de hipertensión arterial (HTA)"
+        },
+        {
+          "categoria": "Tipo de cáncer",
+          "texto": "tumor prostático bilateral"
+        },
+        {
+          "categoria": "Biomarcadores",
+          "texto": "PSA más alto registrado en la historia clínica fue de 9,9 ng/dL"
+        },
+        {
+          "categoria": "Cirugías",
+          "texto": "biopsia"
+        },
+        {
+          "categoria": "Diagnóstico",
+          "texto": "un tumor prostático bilateral confirmado mediante biopsia"
+        },
+        {
+          "categoria": "Hallazgos de imágenes",
+          "texto": "resonancia magnética no evidenció lesiones metastásicas ni afectación de la cápsula prostática"
+        },
+        {
+          "categoria": "Exámenes realizados",
+          "texto": "resonancia magnética, gammagrafía ósea"
+        },
+        {
+          "categoria": "Resultados de laboratorios",
+          "texto": "PSA más alto registrado en la historia clínica fue de 9,9 ng/dL"
+        },
+        {
+          "categoria": "Tratamiento y medicación",
+          "texto": "no se menciona tratamiento o medicación"
+        }
+      ],
+      "n_entidades": 10
     },
     {
       "nombre": "Llama-3.2-3B-Instruct",
       "model_id": "meta-llama/Llama-3.2-3B-Instruct",
       "plantilla": "llama",
-      "error": "OSError: You are trying to access a gated repo.\nMake sure to have access to it at https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct.\n403 Client Error. (Request ID: Root=1-6b15e4e9-2b6c0ce06f3cca50072fb211;44d94e5c-14f9-4ec5-b81d-216e8a601bf1)\n\nCannot access gated repo for url https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct/resolve/main/config.json.\nAccess to model meta-llama/Llama-3.2-3B-Instruct is restricted and you are not in the authorized list. Visit https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct to ask for access.",
-      "segundos": 0.23
+      "cuantizacion": "8bit",
+      "avisos_carga": [],
+      "segundos": 142.79,
+      "respuesta": "assistant\n\n```json\n[\n  {\n    \"categoria\": \"Edad y sexo del paciente\",\n    \"texto\": \"Paciente masculino de 72 años\"\n  },\n  {\n    \"categoria\": \"Biomarcadores\",\n    \"texto\": \"PSA más alto registrado en la historia clínica fue de 9,9 ng/dL\"\n  },\n  {\n    \"categoria\": \"Tipo de cáncer\",\n    \"texto\": \"Adenocarcinoma de próstata\"\n  },\n  {\n    \"categoria\": \"Cirugías\",\n    \"texto\": \"\"\n  },\n  {\n    \"categoria\": \"Edad del paciente\",\n    \"texto\": \"72 años\"\n  },\n  {\n    \"categoria\": \"Diagnóstico\",\n    \"texto\": \"Tumor prostático bilateral confirmado mediante biopsia\"\n  },\n  {\n    \"categoria\": \"Hallazgos de imágenes\",\n    \"texto\": \"La resonancia magnética no evidenció lesiones metastásicas ni afectación de la cápsula prostática. Las vesículas seminales se observaron normales en las imágenes por resonancia\"\n  },\n  {\n    \"categoria\": \"Exámenes realizados\",\n    \"texto\": \"Biopsia, resonancia magnética, gammagrafía ósea\"\n  },\n  {\n    \"categoria\": \"Antecedentes médicos\",\n    \"texto\": \"Hipertensión arterial (HTA)\"\n  },\n  {\n    \"categoria\": \"Resultados de laboratorios\",\n    \"texto\": \"\"\n  },\n  {\n    \"categoria\": \"Tratamiento y medicación\",\n    \"texto\": \"\"\n  }\n]\n```",
+      "entidades": [
+        {
+          "categoria": "Edad y sexo del paciente",
+          "texto": "Paciente masculino de 72 años"
+        },
+        {
+          "categoria": "Biomarcadores",
+          "texto": "PSA más alto registrado en la historia clínica fue de 9,9 ng/dL"
+        },
+        {
+          "categoria": "Tipo de cáncer",
+          "texto": "Adenocarcinoma de próstata"
+        },
+        {
+          "categoria": "Edad del paciente",
+          "texto": "72 años"
+        },
+        {
+          "categoria": "Diagnóstico",
+          "texto": "Tumor prostático bilateral confirmado mediante biopsia"
+        },
+        {
+          "categoria": "Hallazgos de imágenes",
+          "texto": "La resonancia magnética no evidenció lesiones metastásicas ni afectación de la cápsula prostática. Las vesículas seminales se observaron normales en las imágenes por resonancia"
+        },
+        {
+          "categoria": "Exámenes realizados",
+          "texto": "Biopsia, resonancia magnética, gammagrafía ósea"
+        },
+        {
+          "categoria": "Antecedentes médicos",
+          "texto": "Hipertensión arterial (HTA)"
+        }
+      ],
+      "n_entidades": 8
     },
     {
       "nombre": "DeepSeek-R1-Distill-Qwen-1.5B",
@@ -82,13 +172,13 @@
       "plantilla": "deepseek",
       "cuantizacion": "8bit",
       "avisos_carga": [],
-      "segundos": 296.74,
-      "respuesta": "Comentario: \n¡Hola! En el texto proporcionado, hay varias categorías que se pueden extractar de manera estructurada. Primero, el \"Diagnóstico\" es claro, ya que se menciona que el diagóstico histológico reveló un adenocarcinoma de próstata. Luego, el \"C category permitida\" incluye \"C category permitida\" como \"C category permitida\", pero en el texto se menciona que el \"Gleason score\" es 3+3, lo que indica un cáncer de bajo grado. Por lo tanto, el \"Gleason score\" también debe ser incluido. Además, el \"Exámenes realizados\" es claro, ya que se menciona que el PSa fue de 9,9 ng/dL. Luego, el \"Tratamiento y medicación\" también es claro, ya que se menciona que el tumor prostático fue confirmado mediante biopsia. Finalmente, el \"Tratamiento y medicación\" también se menciona que el tumor prostático fue confirmado mediante biopsia. Por lo tanto, la lista de categorías permitidas incluiría: Diagnóstico, Gleason score, Exámenes realizados, Tratamiento y medicación, y las demás categorías como Antecedentes médicos y Resultados de laboratorios. Sin embargo, el usuario menciona que no deba crear entities que no estén escritos, por lo que solo debe incluir las categorías que se mencionan en el texto. Por lo tanto, la lista de categorías permitidas incluiría: Diagnóstico, Gleason score, Exámenes realizados, Tratamiento y medicación, Antecedentes médicos, y Resultados de laboratorios. Ahora, para cada categorized, necesito extraer el texto correspondiente del cuadro clínico. Por ejemplo, el \"Diagnóstico\" es \"adenocarcinoma de próstata\", el \"Gleason score\" es \"3+3\", el \"Exámenes realizados\" es \"9,9 ng/dL\", el \"Tratamiento y medicación\" es \"biopsia\", y así sucesivamente. Por lo tanto, la respuesta debe incluir una lista de objetos, cada uno con la categoria",
+      "segundos": 50.24,
+      "respuesta": "Alright, let's tackle this NER clinical extraction task. I need to parse the given text and extract entities into JSON objects, each with a \"category\" and \"text\". The categories I can use are: Edad, Sexo, Biomarcadores, Tipo de cáncer, Cirugías, Edad del paciente, Diagnóstico, Hallazgos de imágenes, Exámenes realizados, Antecedentes médicos, Resultados de laboratorios, Tratamiento y medicación. I must use exactly one category per object, and I can't invent new categories.\n\nFirst, I'll read through the text carefully to identify each entity.\n\n1. **Edad**: The patient is 72 years old. So, the category is \"Edad\" and the text is \"72 años\".\n\n2. **Sexo**: The patient is male. So, the category is \"Sexo\" and the text is \"masculino\".\n\n3. **Biomarcadores**: The text mentions \"hipertensión arterial (HTA)\", which is a biomarker. So, the category is \"Biomarcadores\" and the text is \"hipertensión arterial (HTA)\".\n\n4. **Tipo de cáncer**: The diagnosis is histological adenocarcinoma of prostata. So, the category is \"Tipo de cáncer\" and the text is \"adenocarcinoma de próstata\".\n\n5. **Cirugías**: The patient has bilateral prosthetic tumor biopsia. So, the category is \"Cirugías\" and the text is \"bilateral confirmado mediante biopsia\".\n\n6. **Edad del paciente**: The patient is 72 years old. So, the category is \"Edad\" and the text is \"72 años\".\n\n7. **Diagnóstico**: The diagnosis is histological adenocarcinoma of prostata. So, the category is \"Diagnóstico\" and the text is \"adenocarcinoma de próstata\".\n\n8. **Hallazgos de imágenes**: The text mentions \"veces seminales normales en las imágenes por resonancia\". So, the category is \"Hallazgos de imágenes\" and the text is \"veces seminales normales en las imágenes por resonancia\".\n\n9. **Exámenes realizados**: The patient has had a PSA level of 9,9 ng/d",
       "entidades": null,
       "n_entidades": null
     }
   ],
-  "conclusiones": "Mistral-7B-Instruct-v0.2 cargó en modo 8bit en 787.0 s y devolvió n_entidades=8 (null si el JSON no parseó).\nGemma-2-2B-it (google/gemma-2-2b-it) no produjo extracción. Error: OSError: You are trying to access a gated repo.\nMake sure to have access to it at https://huggingface.co/google/gemma-2-2b-it.\n403 Client Error. (Request ID: Root=1-6b15e4e8-3529d3820ca0a9456a841e76;3776c730-b50b-4453-81de-7dc7b116a116)\n\nCannot access gated repo for url https://huggingface.co/google\nLlama-3.2-3B-Instruct (meta-llama/Llama-3.2-3B-Instruct) no produjo extracción. Error: OSError: You are trying to access a gated repo.\nMake sure to have access to it at https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct.\n403 Client Error. (Request ID: Root=1-6b15e4e9-2b6c0ce06f3cca50072fb211;44d94e5c-14f9-4ec5-b81d-216e8a601bf1)\n\nCannot access gated repo for url https://huggingfa\nDeepSeek-R1-Distill-Qwen-1.5B cargó en modo 8bit en 296.74 s y devolvió n_entidades=None (null si el JSON no parseó).\nQuien más entidades JSON devolvió fue Mistral-7B-Instruct-v0.2 con 8. Eso cuenta ítems parseados, no aciertos clínicos.",
+  "conclusiones": "Mistral-7B-Instruct-v0.2 cargó en modo 8bit en 72.61 s y devolvió n_entidades=10 (null si el JSON no parseó).\nGemma-2-2B-it cargó en modo 8bit en 133.34 s y devolvió n_entidades=10 (null si el JSON no parseó).\nLlama-3.2-3B-Instruct cargó en modo 8bit en 142.79 s y devolvió n_entidades=8 (null si el JSON no parseó).\nDeepSeek-R1-Distill-Qwen-1.5B cargó en modo 8bit en 50.24 s y devolvió n_entidades=None (null si el JSON no parseó).\nQuien más entidades JSON devolvió fue Mistral-7B-Instruct-v0.2 con 10. Eso cuenta ítems parseados, no aciertos clínicos.",
   "limitaciones": [
     "Gemma usado: google/gemma-2-2b-it. DeepSeek usado: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B. Son los tamaños que pueden intentar cargarse en 12 GB; si la carga falla, el error queda en el JSON.",
     "El conteo de entidades es el largo del JSON parseado, no una métrica contra un gold clínico."

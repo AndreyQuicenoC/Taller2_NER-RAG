@@ -43,6 +43,8 @@ ROOT = project_root(); os.chdir(ROOT)
 load_dotenv(ROOT / ".env")
 (ROOT / "results").mkdir(exist_ok=True)
 (ROOT / "checkpoints").mkdir(exist_ok=True)
+os.environ.setdefault("TQDM_DISABLE", "1")
+os.environ.setdefault("HF_DATASETS_DISABLE_PROGRESS_BARS", "1")
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print("Dispositivo activo:", device)
 if device.type == "cuda":
@@ -216,15 +218,15 @@ def hacer_trainer(model, tok_ds, tokenizer, bs, out_dir):
         weight_decay=0.01,
         fp16=torch.cuda.is_available(),
         eval_strategy="epoch",
-        save_strategy="epoch",
+        save_strategy="no",
         logging_steps=100,
-        save_total_limit=1,
-        load_best_model_at_end=True,
+        load_best_model_at_end=False,
         metric_for_best_model="f1",
         greater_is_better=True,
         report_to="none",
         seed=SEED,
         dataloader_num_workers=0,
+        disable_tqdm=True,
     )
     args = TrainingArguments(**kw)
     return Trainer(
@@ -234,6 +236,21 @@ def hacer_trainer(model, tok_ds, tokenizer, bs, out_dir):
         processing_class=tokenizer,
         compute_metrics=compute_metrics,
     )
+
+def publicar_en_hub(trainer, tokenizer, repo_slug: str) -> dict:
+    """Sube pesos y tokenizer sin Trainer.push_to_hub (evita create_model_card/repo_id)."""
+    try:
+        from huggingface_hub import create_repo, whoami
+        user = whoami(token=HF_TOKEN)["name"]
+        repo_id = f"{user}/{repo_slug}"
+        create_repo(repo_id, token=HF_TOKEN, exist_ok=True, repo_type="model")
+        trainer.model.push_to_hub(repo_id, token=HF_TOKEN, commit_message=f"taller2 {repo_slug}")
+        tokenizer.push_to_hub(repo_id, token=HF_TOKEN, commit_message=f"taller2 {repo_slug}")
+        return {"hub": repo_id}
+    except Exception as e:
+        msg = f"{type(e).__name__}: {e}"
+        limitaciones.append(f"Hub {repo_slug}: {type(e).__name__}")
+        return {"hub_error": msg}
 
 def evaluar_test(trainer, tok_ds):
     pred = trainer.predict(tok_ds["test"])
@@ -291,15 +308,8 @@ def entrenar_uno(nombre, checkpoint, bs, qlora=False):
         "log_history": trainer.state.log_history,
     }
     if bs == 32 and HF_TOKEN:
-        repo = f"{nombre}-32"
-        try:
-            from huggingface_hub import whoami
-            user = whoami(token=HF_TOKEN)["name"]
-            trainer.push_to_hub(commit_message=f"taller2 {repo}", repo_id=f"{user}/{repo}")
-            fila["hub"] = f"{user}/{repo}"
-        except Exception as e:
-            fila["hub_error"] = f"{type(e).__name__}: {e}"
-            limitaciones.append(f"No se pudo subir {repo}: {type(e).__name__}")
+        slug = nombre.replace(" ", "-") + "-bs32"
+        fila.update(publicar_en_hub(trainer, tokenizer, slug))
     anot = {
         "clinico": anotar(trainer.model, tokenizer, TEXTO_CLINICO),
         "cafeteros": anotar(trainer.model, tokenizer, TEXTO_CAFE),

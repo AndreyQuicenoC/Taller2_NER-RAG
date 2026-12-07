@@ -1,41 +1,204 @@
 {
   "notebook": "01_ner_bilstm",
-  "timestamp": "2026-12-06T13:53:52",
+  "timestamp": "2026-12-06T21:00:28",
   "device": "cuda",
   "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
   "seed": 42,
+  "elapsed_sec": null,
   "modelos": [
     {
-      "nombre": "BiLSTM base",
-      "precision": 0.6224,
-      "recall": 0.6207,
-      "f1": 0.6216,
+      "precision": 0.6224288531980839,
+      "recall": 0.6206799662826636,
+      "f1": 0.6215531795160383,
       "n_test": 1517,
+      "best_val": 0.23259309952457746,
       "epochs_run": 9,
-      "best_val": 0.2326,
-      "checkpoint": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\checkpoints\\bilstm_base.pt"
+      "history": [
+        {
+          "epoch": 1,
+          "train": 0.4272905495159954,
+          "val": 0.3062095572551092,
+          "sec": 8.36
+        },
+        {
+          "epoch": 2,
+          "train": 0.18382367070849615,
+          "val": 0.24664548536141714,
+          "sec": 5.4
+        },
+        {
+          "epoch": 3,
+          "train": 0.11763572613246569,
+          "val": 0.23259309952457746,
+          "sec": 5.44
+        },
+        {
+          "epoch": 4,
+          "train": 0.07884379780588259,
+          "val": 0.25184950828552244,
+          "sec": 5.55
+        },
+        {
+          "epoch": 5,
+          "train": 0.05833773360452579,
+          "val": 0.26287758648395537,
+          "sec": 5.65
+        },
+        {
+          "epoch": 6,
+          "train": 0.04289106932248323,
+          "val": 0.30505705773830416,
+          "sec": 6.47
+        },
+        {
+          "epoch": 7,
+          "train": 0.03289184133515103,
+          "val": 0.30485205898682277,
+          "sec": 6.77
+        },
+        {
+          "epoch": 8,
+          "train": 0.026459977834108677,
+          "val": 0.34659061282873155,
+          "sec": 6.64
+        },
+        {
+          "epoch": 9,
+          "train": 0.023305715417190818,
+          "val": 0.34302657196919123,
+          "sec": 5.86
+        }
+      ],
+      "checkpoint": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\checkpoints\\bilstm_base.pt",
+      "nombre": "BiLSTM base"
     },
     {
+      "precision": 0.6947682298725942,
+      "recall": 0.7201461084574319,
+      "f1": 0.7072295805739514,
+      "n_test": 1517,
+      "best_val": 4.772546549638112,
+      "epochs_run": 8,
+      "history": [
+        {
+          "epoch": 1,
+          "train": 10.00686154110741,
+          "val": 5.914889240264893,
+          "sec": 50.94
+        },
+        {
+          "epoch": 2,
+          "train": 3.576991518945184,
+          "val": 4.772546549638112,
+          "sec": 36.56
+        },
+        {
+          "epoch": 3,
+          "train": 1.9701294405314758,
+          "val": 5.5149107893308,
+          "sec": 40.81
+        },
+        {
+          "epoch": 4,
+          "train": 1.1776186846594774,
+          "val": 6.136106272538503,
+          "sec": 38.86
+        },
+        {
+          "epoch": 5,
+          "train": 0.754173049717459,
+          "val": 6.8832932392756145,
+          "sec": 31.14
+        },
+        {
+          "epoch": 6,
+          "train": 0.5336562193759525,
+          "val": 7.600124951203664,
+          "sec": 35.44
+        },
+        {
+          "epoch": 7,
+          "train": 0.388499639416469,
+          "val": 8.109699145952861,
+          "sec": 35.12
+        },
+        {
+          "epoch": 8,
+          "train": 0.2936436950250436,
+          "val": 8.507348485787709,
+          "sec": 35.36
+        }
+      ],
+      "checkpoint": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\checkpoints\\bilstm_crf_ft.pt",
       "nombre": "BiLSTM+CRF+FastText",
-      "precision": 0.6948,
-      "recall": 0.7201,
-      "f1": 0.7072,
-      "n_test": 1517,
-      "epochs_run": 8,
-      "best_val": 4.7725,
-      "fasttext_encontradas": null,
-      "checkpoint": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\checkpoints\\bilstm_crf_ft.pt"
+      "fasttext_encontradas": 67450
     },
     {
-      "nombre": "BiLSTM+CRF+CharCNN+FastText",
-      "precision": 0.7248,
-      "recall": 0.6519,
-      "f1": 0.6864,
+      "precision": 0.7294629898403483,
+      "recall": 0.7060972183197527,
+      "f1": 0.7175899486007996,
       "n_test": 1517,
-      "epochs_run": 8,
-      "best_val": 4.9953,
-      "char_out_dim": 90,
-      "checkpoint": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\checkpoints\\bilstm_crf_char.pt"
+      "best_val": 5.170922386646271,
+      "epochs_run": 9,
+      "history": [
+        {
+          "epoch": 1,
+          "train": 10.492218453465528,
+          "val": 6.319441548983256,
+          "sec": 38.55
+        },
+        {
+          "epoch": 2,
+          "train": 3.8578181976580437,
+          "val": 5.241790052254995,
+          "sec": 37.81
+        },
+        {
+          "epoch": 3,
+          "train": 2.2726127710051207,
+          "val": 5.170922386646271,
+          "sec": 38.21
+        },
+        {
+          "epoch": 4,
+          "train": 1.402257270030393,
+          "val": 5.3676875332991285,
+          "sec": 38.86
+        },
+        {
+          "epoch": 5,
+          "train": 0.9213257725457199,
+          "val": 6.345063217480978,
+          "sec": 36.43
+        },
+        {
+          "epoch": 6,
+          "train": 0.6112638970140283,
+          "val": 8.01501019001007,
+          "sec": 37.19
+        },
+        {
+          "epoch": 7,
+          "train": 0.488920959011289,
+          "val": 7.716739018758138,
+          "sec": 32.25
+        },
+        {
+          "epoch": 8,
+          "train": 0.37565828993461514,
+          "val": 7.797137316068014,
+          "sec": 39.69
+        },
+        {
+          "epoch": 9,
+          "train": 0.30495327608730954,
+          "val": 7.769937948385874,
+          "sec": 43.21
+        }
+      ],
+      "checkpoint": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\checkpoints\\bilstm_crf_char.pt",
+      "nombre": "BiLSTM+CRF+CharCNN+FastText",
+      "char_out_dim": 90
     }
   ],
   "anotaciones_cafeteros": {
@@ -918,14 +1081,13 @@
       },
       {
         "token": "café",
-        "etiqueta": "O"
+        "etiqueta": "B-LOC"
       }
     ]
   },
-  "conclusiones": "BiLSTM base: precision=0.6224, recall=0.6207, F1=0.6216 sobre 1517 oraciones de esp.testb, 9 épocas, mejor val=0.2326.\nBiLSTM+CRF+FastText: precision=0.6948, recall=0.7201, F1=0.7072 sobre 1517 oraciones de esp.testb, 8 épocas, mejor val=4.7725.\nBiLSTM+CRF+CharCNN+FastText: precision=0.7248, recall=0.6519, F1=0.6864 sobre 1517 oraciones de esp.testb, 8 épocas, mejor val=4.9953.\nEl F1 más alto de esta corrida es 0.7072 (BiLSTM+CRF+FastText).\nEl más bajo es 0.6216 (BiLSTM base).",
   "limitaciones": [
     "Tope de 25 épocas con early stopping (paciencia 6). El notebook base permite 50.",
-    "El 64.3 % del enunciado es la referencia del docente, no esta corrida.",
-    "JSON generado por scripts/finalize_01_json.py tras corregir la serialización del cierre del notebook."
-  ]
+    "El 64.3 % del enunciado es la referencia del docente, no esta corrida."
+  ],
+  "conclusiones": "BiLSTM base: precision=0.6224, recall=0.6207, F1=0.6216 sobre 1517 oraciones de esp.testb, 9 épocas, mejor val=0.2326.\nBiLSTM+CRF+FastText: precision=0.6948, recall=0.7201, F1=0.7072 sobre 1517 oraciones de esp.testb, 8 épocas, mejor val=4.7725.\nBiLSTM+CRF+CharCNN+FastText: precision=0.7295, recall=0.7061, F1=0.7176 sobre 1517 oraciones de esp.testb, 9 épocas, mejor val=5.1709.\nEl F1 más alto de esta corrida es 0.7176 (BiLSTM+CRF+CharCNN+FastText).\nEl más bajo es 0.6216 (BiLSTM base).\nEn el texto de la Federación, las tres salidas están impresas arriba. Si un modelo marca ORG donde otro marca O, esa diferencia es la que muestra la impresión, no una etiqueta esperada escrita a mano."
 }

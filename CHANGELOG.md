@@ -21,3 +21,10 @@ Formato basado en Keep a Changelog. El proyecto sigue versionado semántico.
 - El id `qwen/qwen3-8b` del script base no está en el catálogo OpenRouter de esta cuenta. El barrido y las capturas usan `qwen/qwen3.5-9b`, que sí responde en `/models`.
 
 ## [Unreleased]
+
+### Fixed
+- Serialización JSON en BiLSTM (`to_jsonable`); eliminado `finalize_01_json.py`.
+- Hub: `publicar_en_hub` con `model.push_to_hub` / `tokenizer.push_to_hub` (sin `Trainer.push_to_hub`).
+- Prompt/parser DeepSeek, plantilla Gemma 2 y comprobación HF en notebook 03.
+- Preflight: versión `bitsandbytes`, CUDA/cuDNN y acceso a repos gated.
+- Ejecución: `disable_tqdm`, limpieza de salidas widget en `_execute`; `sync_base_from_execute` y `validate_notebook_pairs`.

@@ -46,6 +46,28 @@ if HF_TOKEN:
 else:
     print("Sin HF_TOKEN.")
 
+os.environ.setdefault("TQDM_DISABLE", "1")
+
+def comprobar_acceso_hf(model_id: str) -> str | None:
+    """None si hay acceso; texto de error si no."""
+    if not HF_TOKEN:
+        return "sin HF_TOKEN"
+    try:
+        from huggingface_hub import model_info
+        model_info(model_id, token=HF_TOKEN)
+        return None
+    except Exception as e:
+        return f"{type(e).__name__}: {e}"
+
+for _mid in (
+    "google/gemma-2-2b-it",
+    "meta-llama/Llama-3.2-3B-Instruct",
+    "mistralai/Mistral-7B-Instruct-v0.2",
+    "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+):
+    err = comprobar_acceso_hf(_mid)
+    print(_mid, "OK" if err is None else err[:120])
+
 import subprocess, sys
 inst = subprocess.run([sys.executable, "-m", "pip", "install", "bitsandbytes"], capture_output=True, text=True)
 print("pip bitsandbytes returncode", inst.returncode)
@@ -78,12 +100,19 @@ CATEGORIAS = [
     "Edad del paciente", "Diagnóstico", "Hallazgos de imágenes", "Exámenes realizados",
     "Antecedentes médicos", "Resultados de laboratorios", "Tratamiento y medicación",
 ]
-INSTRUCCION = (
-    "Extrae entidades del texto clínico. Categorías permitidas: "
+INSTRUCCION_BASE = (
+    "Extrae entidades del texto clínico. Usa EXACTAMENTE una de estas categorías en cada objeto: "
     + "; ".join(CATEGORIAS)
-    + ". No inventes entidades que no estén escritas. "
-    "Responde solo con un JSON: una lista de objetos {\"categoria\": \"...\", \"texto\": \"...\"}.\n\nTexto:\n"
+    + ". No inventes entidades que no aparezcan literalmente en el texto. "
+    'Cada objeto debe tener las claves "categoria" y "texto". '
+    "Responde ÚNICAMENTE con un arreglo JSON válido, sin markdown ni explicación.\n\nTexto:\n"
     + TEXTO
+)
+INSTRUCCION_DEEPSEEK = (
+    "Tarea: extracción NER clínica. "
+    + INSTRUCCION_BASE
+    + "\n\nIMPORTANTE: no escribas razonamiento ni comentarios. "
+    "La respuesta debe empezar con [ y terminar con ]."
 )
 
 def plantilla(kind, prompt):
@@ -92,7 +121,7 @@ def plantilla(kind, prompt):
     if kind == "llama":
         return f"<|begin_of_text|><|start_header_id|>user<|end_header_id|> {prompt} <|eot_id|>"
     if kind == "gemma":
-        return f"<start_of_turn>user {prompt} <end_of_turn>"
+        return f"<start_of_turn>user\n{prompt}<end_of_turn>\n<start_of_turn>model\n"
     if kind == "deepseek":
         return f"<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n"
     raise ValueError(kind)
@@ -104,15 +133,63 @@ MODELOS = [
     ("DeepSeek-R1-Distill-Qwen-1.5B", "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B", "deepseek"),
 ]
 
+def _json_desde_balanceado(texto: str, start: int):
+    depth, in_str, esc = 0, False, False
+    for j in range(start, len(texto)):
+        ch = texto[j]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                return texto[start : j + 1]
+    return None
+
+def normalizar_entidades(data):
+    if not isinstance(data, list):
+        return None
+    out = []
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        cat = item.get("categoria") or item.get("category")
+        txt = item.get("texto") or item.get("text")
+        if cat and txt:
+            out.append({"categoria": str(cat).strip(), "texto": str(txt).strip()})
+    return out if out else None
+
 def parsear(texto):
-    m = re.search(r"\[.*\]", texto or "", flags=re.S)
-    if not m:
+    if not texto:
         return None
-    try:
-        data = json.loads(m.group(0))
-    except Exception:
-        return None
-    return data if isinstance(data, list) else None
+    for block in re.findall(r"```(?:json)?\s*([\s\S]*?)```", texto, flags=re.I):
+        try:
+            ent = normalizar_entidades(json.loads(block.strip()))
+            if ent:
+                return ent
+        except Exception:
+            pass
+    starts = [m.start() for m in re.finditer(r"\[", texto)]
+    for start in reversed(starts):
+        frag = _json_desde_balanceado(texto, start)
+        if not frag:
+            continue
+        try:
+            ent = normalizar_entidades(json.loads(frag))
+            if ent:
+                return ent
+        except Exception:
+            continue
+    return None
 
 def liberar(modelo, tokenizer):
     del modelo, tokenizer
@@ -166,14 +243,15 @@ for etiqueta, model_id, kind in MODELOS:
         tok, modelo, modo, avisos = cargar(model_id)
         fila["cuantizacion"] = modo
         fila["avisos_carga"] = [a[:400] for a in avisos]
-        prompt = plantilla(kind, INSTRUCCION)
+        instr = INSTRUCCION_DEEPSEEK if kind == "deepseek" else INSTRUCCION_BASE
+        prompt = plantilla(kind, instr)
         entrada = tok(prompt, return_tensors="pt")
         entrada = {k: v.to(modelo.device) for k, v in entrada.items()}
+        gen_kw = dict(max_new_tokens=512, do_sample=False, pad_token_id=tok.eos_token_id)
+        if tok.eos_token_id is not None:
+            gen_kw["eos_token_id"] = tok.eos_token_id
         with torch.no_grad():
-            out = modelo.generate(
-                **entrada, max_new_tokens=500, do_sample=False,
-                pad_token_id=tok.eos_token_id,
-            )
+            out = modelo.generate(**entrada, **gen_kw)
         gen = out[0][entrada["input_ids"].shape[1]:]
         texto = tok.decode(gen, skip_special_tokens=True).strip()
         ents = parsear(texto)

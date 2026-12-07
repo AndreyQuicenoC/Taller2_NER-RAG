@@ -522,13 +522,20 @@ md
 Esta celda solo usa los diccionarios que dejaron las celdas anteriores.
 ---
 code
+def to_jsonable(obj):
+    if isinstance(obj, dict):
+        return {k: to_jsonable(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [to_jsonable(x) for x in obj]
+    if isinstance(obj, (np.floating, np.integer)):
+        return float(obj) if isinstance(obj, np.floating) else int(obj)
+    if isinstance(obj, np.ndarray):
+        return to_jsonable(obj.tolist())
+    return obj
+
 def limpiar(met):
-    d = {k: v for k, v in met.items() if k not in {"report", "report_dict", "history"}}
-    d["history"] = met.get("history", [])
-    for k, v in list(d.items()):
-        if isinstance(v, (np.floating, np.integer)):
-            d[k] = float(v)
-    return d
+    d = {k: v for k, v in met.items() if k not in {"report", "report_dict"}}
+    return to_jsonable(d)
 
 salida = {
     "notebook": "01_ner_bilstm",
@@ -562,7 +569,7 @@ texto = "\n".join(lineas)
 print(texto)
 salida["conclusiones"] = texto
 (ROOT / "results" / "01_ner_bilstm.json").write_text(
-    json.dumps(salida, ensure_ascii=False, indent=2, default=lambda o: float(o) if isinstance(o, (np.floating, np.integer)) else str(o)),
+    json.dumps(to_jsonable(salida), ensure_ascii=False, indent=2),
     encoding="utf-8",
 )
 print("Guardado results/01_ner_bilstm.json")
