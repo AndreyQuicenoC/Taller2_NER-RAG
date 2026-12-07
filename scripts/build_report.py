@@ -104,7 +104,7 @@ def analisis(df, extra):
     out = []
     A = fija(df, "A_segmentacion")
     if A.empty:
-        out.append(("1. Chunk pequeño y chunk grande",
+        out.append(("1. Tamaño de chunk (pequeño vs grande)",
                     "No hay filas del bloque A para la pregunta fija en results/rag_experiments.csv. No se puede afirmar un punto óptimo."))
     else:
         lineas = []
@@ -123,7 +123,7 @@ def analisis(df, extra):
                    f"con chunk={int(best['chunk_size'])}.")
         else:
             opt = "No hay similitudes top-1 numéricas con overlap 0."
-        out.append(("1. Chunk pequeño y chunk grande",
+        out.append(("1. Tamaño de chunk (pequeño vs grande)",
                     "Pregunta fija, MiniLM, FAISS, bloque A. " + " ".join(lineas) + " " + opt))
 
     if A.empty:
@@ -310,8 +310,85 @@ def analisis(df, extra):
     return out
 
 
+def _err_corta(m: dict, n: int = 100) -> str:
+    err = (m.get("error") or "").strip()
+    if not err:
+        return ""
+    return err if len(err) <= n else err[:n] + "…"
+
+
+def _ner_meta(clave: str, blob: dict) -> str:
+    if clave == "03_ner_prompt_engineering.json":
+        return (
+            f"Dispositivo: {blob.get('device')}. GPU: {blob.get('gpu')}. "
+            f"bitsandbytes: {blob.get('bitsandbytes')}. "
+            f"Categorías en el prompt: {len(blob.get('categorias') or [])}."
+        )
+    if clave == "02_ner_llm_finetuning.json":
+        return (
+            f"Dispositivo: {blob.get('device')}. Semilla: {blob.get('seed')}. "
+            f"Épocas por corrida: {blob.get('epochs')}. GPU: {blob.get('gpu')}."
+        )
+    return (
+        f"Dispositivo: {blob.get('device')}. Semilla: {blob.get('seed')}. "
+        f"GPU: {blob.get('gpu')}."
+    )
+
+
+def _ner_tabla(clave: str, items: list) -> tuple[list[str], list, list[float]] | None:
+    rows = []
+    if clave == "03_ner_prompt_engineering.json":
+        headers = ["modelo", "cuantización", "segundos", "n entidades JSON", "error"]
+        widths = [4.8 * cm, 2.2 * cm, 2.2 * cm, 2.6 * cm, 3.2 * cm]
+        for m in items:
+            if not isinstance(m, dict):
+                continue
+            ne = m.get("n_entidades")
+            rows.append([
+                m.get("nombre") or m.get("model_id"),
+                m.get("cuantizacion") or "—",
+                num(m.get("segundos"), 1) if m.get("segundos") is not None else "—",
+                ne if ne is not None else "null",
+                _err_corta(m, 90) or "—",
+            ])
+    elif clave == "02_ner_llm_finetuning.json":
+        headers = ["modelo", "batch", "modo", "F1", "P", "R", "seg", "hub / error"]
+        widths = [3.6 * cm, 1.4 * cm, 1.6 * cm, 1.5 * cm, 1.5 * cm, 1.5 * cm, 1.6 * cm, 3.3 * cm]
+        for m in items:
+            if not isinstance(m, dict):
+                continue
+            extra = m.get("hub") or _err_corta(m, 60) or ("—" if "f1" in m else m.get("error", "—"))
+            rows.append([
+                m.get("nombre"),
+                m.get("batch_size", "—"),
+                m.get("modo", "—"),
+                num(m.get("f1"), 4) if "f1" in m else "—",
+                num(m.get("precision"), 4) if "f1" in m else "—",
+                num(m.get("recall"), 4) if "f1" in m else "—",
+                num(m.get("segundos"), 1) if m.get("segundos") is not None else "—",
+                str(extra)[:70],
+            ])
+    else:
+        headers = ["modelo", "F1", "P", "R", "n test", "épocas"]
+        widths = [5.2 * cm, 2 * cm, 2 * cm, 2 * cm, 2 * cm, 2.8 * cm]
+        for m in items:
+            if not isinstance(m, dict):
+                continue
+            rows.append([
+                m.get("nombre"),
+                num(m.get("f1"), 4),
+                num(m.get("precision"), 4),
+                num(m.get("recall"), 4),
+                m.get("n_test", "—"),
+                m.get("epochs_run", "—"),
+            ])
+    if not rows:
+        return None
+    return headers, rows[:24], widths
+
+
 def ner_flow(extra, story):
-    story.append(P("Resultados de NER", "h1"))
+    story.append(P("4. Resultados de NER", "h1"))
     specs = [
         ("01_ner_bilstm.json", "Punto 1. BiLSTM"),
         ("02_ner_llm_finetuning.json", "Punto 2. BETO y XLM-RoBERTa"),
@@ -323,30 +400,28 @@ def ner_flow(extra, story):
         if not blob:
             story.append(P(f"No existe results/{clave}. Esas métricas no se simularon."))
             continue
-        story.append(P(f"Dispositivo: {blob.get('device')}. Semilla: {blob.get('seed')}. Segundos: {blob.get('elapsed_sec')}."))
+        story.append(P(_ner_meta(clave, blob)))
         limitaciones = blob.get("limitaciones") or []
         if limitaciones:
             story.append(P("Limitaciones registradas: " + " | ".join(map(str, limitaciones))))
-        modelos = blob.get("modelos") or blob.get("corridas") or []
-        rows = []
-        for m in modelos:
-            if not isinstance(m, dict):
-                continue
-            rows.append([
-                m.get("nombre") or m.get("modelo") or m.get("model_id"),
-                m.get("f1", m.get("batch_size", "")),
-                m.get("precision", m.get("precision_score", "")),
-                m.get("recall", ""),
-                m.get("error", "") or "",
-            ])
-        if rows:
-            story.append(tabla(["modelo", "f1 / batch", "precision", "recall", "error"], rows[:24],
-                               [6.2*cm, 2.4*cm, 2.4*cm, 2.4*cm, 3.6*cm]))
+        items = blob.get("modelos") or blob.get("corridas") or []
+        tab = _ner_tabla(clave, items)
+        if tab:
+            headers, rows, widths = tab
+            story.append(tabla(headers, rows, widths))
         else:
-            story.append(P("El JSON no trae una lista de modelos con métricas."))
+            story.append(P("El JSON no trae corridas o modelos con métricas."))
+        concl = blob.get("conclusiones")
+        if concl:
+            story.append(P("Conclusiones de la corrida: " + str(concl).replace("\n", " ")))
+        if clave == "03_ner_prompt_engineering.json":
+            story.append(P(
+                "n entidades JSON es el largo del arreglo parseado (no hay gold clínico). "
+                "null indica que el modelo no devolvió un JSON válido con categoría y texto."
+            ))
         for png in sorted(RES.glob(clave.replace(".json", "") + "*.png")):
             story.append(Spacer(1, 6))
-            story.append(Image(str(png), width=16*cm, height=8*cm, kind="proportional"))
+            story.append(Image(str(png), width=16 * cm, height=8 * cm, kind="proportional"))
 
 
 def main():
