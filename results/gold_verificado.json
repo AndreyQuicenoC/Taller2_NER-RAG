@@ -1,122 +1,231 @@
 {
   "¿Cuál es la tasa de graduación del programa?": {
     "anclas": [
-      "tasa de graduación"
+      "Tabla 6.1",
+      "Tabla 6.2",
+      "5.22",
+      "5.21",
+      "5.37",
+      "5.16",
+      "5.14",
+      "104.4",
+      "104.2",
+      "107.4",
+      "103.2",
+      "102.8",
+      "85.2"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": " de grado  Tabla 6.1 Tiempo promedio de graduación por año de ingreso  Tabla 6.2. Estudiantes: matriculados, graduados, tasa de graduación  Tabla 6.3. Tasas de deserción por cohorte periodo 2018-1 hasta 2022-2  Tabla 6.4. Estudiantes Beneficiados ASES  Tabla 6.5. Apreciación de estudiantes y profesores sobre el sistema de alertas tempranas del  Programa Acad",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "En 7RAAC_Ingenierias Sistemas UV-24042025.pdf (Ingeniería de Sistemas, pp. 185-186): Tabla 6.1 reporta admitidos a primer semestre, graduados en tiempo estipulado y años promedio de duración: 2014->2019: 27/60 (45.0%, 5.22 años), 2015->2020: 28/57 (49.1%, 5.21 años), 2016->2021: 24/76 (31.6%, 5.37 años), 2017->2022: 24/82 (29.3%, 5.16 años), 2018->2023: 20/85 (23.5%, 5.14 años), 2019->2024: 15/85 (17.6%, 4.26* años). Tabla 6.2 (titulada tasa de graduación) reporta la Tasa de duración en el programa (% respecto a 5 años nominales): 2014: 104.4%, 2015: 104.2%, 2016: 107.4%, 2017: 103.2%, 2018: 102.8%, 2019: 85.2%. No confundir con TEDESOFT (Tablas 57-58, Plan 2724).",
+    "fuente_evidencia": "7RAAC_Ingenierias Sistemas UV-24042025.pdf",
+    "pagina_evidencia": "185",
+    "evidencia": "permisos específicos a las unidades del Registro Académico, la Secretaría de las Facultades y la Dirección del Programa, permitiendo un seguimiento del desempeño y permanencia de los estudiantes en el Programa Académico de Ingeniería de Sistemas.  La Universidad del Valle ha implementado diversas iniciativas para mitigar el abandono estudiantil. En 2021, se creó la Dirección de Desarrollo Estudiantil y Éxito Académico (DEXIA), cuyo objetivo es coordinar acciones a nivel central, de facultades y sedes para reducir la deserción y el rezago académico. Esta dirección basa sus intervenciones en un ",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "What is the graduation rate of the Systems Engineering program at Universidad del Valle?": {
     "anclas": [
-      "tasa de graduación"
+      "Tabla 6.1",
+      "Tabla 6.2",
+      "5.22",
+      "5.21",
+      "5.37",
+      "5.16",
+      "5.14",
+      "104.4",
+      "104.2",
+      "107.4",
+      "103.2",
+      "102.8",
+      "85.2"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": " de grado  Tabla 6.1 Tiempo promedio de graduación por año de ingreso  Tabla 6.2. Estudiantes: matriculados, graduados, tasa de graduación  Tabla 6.3. Tasas de deserción por cohorte periodo 2018-1 hasta 2022-2  Tabla 6.4. Estudiantes Beneficiados ASES  Tabla 6.5. Apreciación de estudiantes y profesores sobre el sistema de alertas tempranas del  Programa Acad",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "In 7RAAC_Ingenierias Sistemas UV-24042025.pdf (pp. 185-186): Table 6.1 reports admitted vs graduated on time (2014: 27/60 = 45.0%, 2015: 28/57 = 49.1%, 2016: 24/76 = 31.6%, 2017: 24/82 = 29.3%, 2018: 20/85 = 23.5%, 2019: 15/85 = 17.6%, avg duration 5.22 to 4.26* years); Table 6.2 reports Program Duration Rate (% of 5 nominal years): 104.4%, 104.2%, 107.4%, 103.2%, 102.8%, 85.2%.",
+    "fuente_evidencia": "7RAAC_Ingenierias Sistemas UV-24042025.pdf",
+    "pagina_evidencia": "185",
+    "evidencia": "permisos específicos a las unidades del Registro Académico, la Secretaría de las Facultades y la Dirección del Programa, permitiendo un seguimiento del desempeño y permanencia de los estudiantes en el Programa Académico de Ingeniería de Sistemas.  La Universidad del Valle ha implementado diversas iniciativas para mitigar el abandono estudiantil. En 2021, se creó la Dirección de Desarrollo Estudiantil y Éxito Académico (DEXIA), cuyo objetivo es coordinar acciones a nivel central, de facultades y sedes para reducir la deserción y el rezago académico. Esta dirección basa sus intervenciones en un ",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "¿Qué programas de pregrado ofrece la Escuela de Ingeniería de Sistemas y Computación además del programa de Ingeniería de Sistemas?": {
     "anclas": [
-      "Tecnología en Desarrollo de Software"
+      "Tecnología en Desarrollo de Software",
+      "TEDESOFT",
+      "2724",
+      "Tecnología en Sistemas de Información"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": "Escuela de Ingeniería de Sistemas y Computación  MAURICIO EDUARDO FERNÁNDEZ NARVÁEZ  Director del Programa Académico de Tecnología en Desarrollo de Software  COMITÉ DE REDISEÑO CURRICULAR DE LA EISC  RAÚL ERNESTO GUTIÉRREZ DE PIÑERES  Director de Escuela de Ingeniería de Sistemas y Computación  BEATRIZ EUGENIA FLORIÁN GAVIRIA  Directora de Programa Académico",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "Además de Ingeniería de Sistemas (PAIS), la EISC ofrece Tecnología en Desarrollo de Software (TEDESOFT, Plan 2724), que reemplazó a Tecnología en Sistemas de Información (PATSI, Plan 2711).",
+    "fuente_evidencia": "tedefsoft-2026.pdf",
+    "pagina_evidencia": "12",
+    "evidencia": "ÍNDICE DE GRÁFICAS  Gráfica 1. Proceso del Sistema Interno de Aseguramiento de la Calidad. Gráfica 2. Sistema de Regionalización. Gráfica 3. Modelo de aseguramiento de la calidad de la Universidad del Valle para la Renovación de Acreditación en Alta Calidad. Gráfica 4. Resultado global del proceso de autoevaluación. Gráfica 5. Oportunidades que ofrece el programa de Tecnología en Desarrollo de Software Gráfica 6. Tributación a Formación General Gráfica 7. Evidencia participación de estudiantes en actividades de formación integral Gráfica 8. Estrategias integradas en la herramienta ACOMPAÑA-T, ",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "¿Cuáles son los 12 factores de calidad evaluados por el Consejo Nacional de Acreditación (CNA) para la acreditación de alta calidad de programas de pregrado?": {
     "anclas": [
-      "Consejo Nacional de Acreditación"
+      "Proyecto educativo",
+      "Estudiantes",
+      "Profesores",
+      "Egresados",
+      "Bienestar",
+      "Permanencia y graduación"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": "xterna y las recomendaciones de la Resolución del Ministerio de  Educación Nacional, dentro del marco de referencia del Consejo Nacional de Acreditación,   para los procesos de acreditación.   Las acciones de mejoramiento resultado de la gestión del programa académico, se presentan  en el siguiente documento.   ANÁLISIS DE LA AUTOEVALUACIÓN DEL PROGRAMA ACAD",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "",
+    "fuente_evidencia": "tedefsoft-2026.pdf",
+    "pagina_evidencia": "303",
+    "evidencia": "Gráfica 32. Resultado global del proceso de autoevaluación  Fuente: Dirección de Autoevaluación y Calidad Académica, Resultados Autoevaluación, 2025  La calificación global del programa es 4,4 definido en el grado de cumplimiento como “Plenamente”. El 72.91% de las características fueron evaluadas como “Plenamente”, el 31% como “Alto grado” y el 6% “Aceptable”. En la Tabla 101, se observa que los factores “Proyecto Educativo de Programa”, “Profesores”, “Egresados” “Aspectos académicos y resultados de aprendizajes”, “Permanencia y Graduación”, “Aportes a la investigación” y “Medios Educativos”,",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "¿Qué establece el Decreto 1330 de 2019 respecto a las condiciones mínimas de calidad para el otorgamiento del registro calificado?": {
     "anclas": [
-      "Decreto 1330"
+      "Decreto 1330",
+      "condiciones de calidad",
+      "registro calificado",
+      "resultados de aprendizaje"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": "ico. Esta modificación menor no afectó los créditos totales del programa, ni lo  pertinente a las condiciones 3 y 4 del Decreto 1330 del 25 de julio de 2019 del  Ministerio de Educación Nacional en lo referente a Aspectos Curriculares y  Organización de actividades académicas y proceso formativo. El proceso se radicó en  el Ministerio de Educación Nacional b",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "",
+    "fuente_evidencia": "2020-11-17_DocumentoDiseñoCurricularTEDESOFT (1).pdf",
+    "pagina_evidencia": "11",
+    "evidencia": "CAPÍTULO 1  INTRODUCCIÓN  Según el Decreto 1330 de 2019 (Ministerio de Educación Nacional, 2019), el Estado debe velar por la calidad del servicio educativo mediante el ejercicio de la suprema inspección y vigilancia de la educación superior, para garantizar la calidad, el cumplimiento de sus fines, la mejor formación ética, intelectual y física de los educandos y la adecuada prestación del servicio.  Además, se dispone como objetivos de la educación superior y de sus instituciones prestar a la comunidad un servicio con calidad, el cual hace referencia a los resultados académicos y que el Artí",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "¿Cuántos profesores de tiempo completo (nombrados) conforman actualmente la planta docente del programa de Ingeniería de Sistemas de la EISC?": {
     "anclas": [
-      "tiempo completo"
+      "tiempo completo",
+      "nombrados",
+      "doctorado",
+      "maestría"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": "icio Eduardo Fernández Narváez en 2024. Estas jubilaciones dejaron dos vacantes  para una convocatoria de profesores de tiempo completo. Ante esta situación, el Claustro  de la Escuela de Ingeniería de Sistemas y Computación decidió priorizar las siguientes         áreas en la convocatoria pública para el nombramiento de profesores en 2024, debido a  su reci",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "",
+    "fuente_evidencia": "7RAAC_Ingenierias Sistemas UV-24042025.pdf",
+    "pagina_evidencia": "85",
+    "evidencia": "Docentes y e) Se modifica el plazo límite que tienen los profesores seleccionados para iniciar su compromiso de formación doctoral.  Es también la experiencia de la primera convocatoria, la que da origen al establecimiento de unas nuevas condiciones para poder participar de la segunda convocatoria. Entre los cambios substanciales que se implementan en la convocatoria realizada en el 2024, se encuentran: a) Los cupos solamente serán con dedicación de tiempo completo, b) La exigencia de título de Maestría o Especialidad Clínica, esta última en la Escuela de Medicina, y c) La exigencia de un nive",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "¿Cuáles son los grupos de investigación adscritos a la Escuela de Ingeniería de Sistemas y Computación (EISC)?": {
     "anclas": [
-      "Grupo de Univalle en Inteligencia Artificial"
+      "AVISPA",
+      "GUIA",
+      "CAMALEON",
+      "GEDI",
+      "GOTIC",
+      "Bioinformática"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": "upo de Investigación en  Interacción Humano-Computador (CAMALEON), Grupo de Estudios Doctorales en Informática  (GEDI), Grupo de Univalle en Inteligencia Artificial (GUIA), Multimedia y Visión Computacional,  Grupo de Investigación en Tecnologías de Información y Comunicación (GOTIC). Esto le permite  a los estudiantes involucrarse como monitores en proyecto",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "Grupos EISC: AVISPA, Bioinformática, CAMALEON, GEDI, GUIA (Grupo de Univalle en Inteligencia Artificial), Multimedia y Visión por Computador, y GOTIC.",
+    "fuente_evidencia": "7RAAC_Ingenierias Sistemas UV-24042025.pdf",
+    "pagina_evidencia": "57",
+    "evidencia": "académicos, tales como conferencias y maratones de programación, que enriquecen la experiencia formativa de los estudiantes.  La Facultad de Ingeniería y la Universidad promueven el desarrollo físico, psicoafectivo, espiritual y mental de los estudiantes a través de eventos deportivos y culturales. Estos incluyen obras de teatro, danzas y conferencias, cuya programación se difunde mediante carteleras y medios digitales. La Vicerrectoría de Bienestar Universitario también organiza torneos y apoya la creación de grupos de danza, teatro y acondicionamiento físico, brindando oportunidades para la ",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "¿Qué significan las siglas PAIS y cuál es el objetivo general de este programa académico según su Proyecto Educativo?": {
     "anclas": [
-      "Programa Académico de Ingeniería de Sistemas"
+      "Programa Académico de Ingeniería de Sistemas",
+      "PAIS",
+      "objetivo"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": "ciación del programa académico 113 Factor 12. Recursos físicos  y tecnológicos 123      PRESENTACIÓN   La Dirección del Programa Académico de Ingeniería de Sistemas, trabaja permanentemente  en el desarrollo de actividades académicas y administrativas que permitan fortalecer las  características del programa académico.   Una de las responsabilidades de la Di",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "",
+    "fuente_evidencia": "7RAAC_Ingenierias Sistemas UV-24042025.pdf",
+    "pagina_evidencia": "39",
+    "evidencia": "comunicación mediante TIC. El programa también busca potenciar el dominio de lenguas, fomentar una actitud reflexiva y capacitar a los estudiantes para desarrollar proyectos de ingeniería.  Visión del Programa Académico  El programa académico de Ingeniería de Sistemas de la Universidad del Valle se proyecta ser reconocido en el año 2025 como un referente nacional e internacional por ofrecer un entorno de enseñanza de aprendizaje guiado por altos estándares de calidad, innovador y significativo, el cual permite formar profesionales capaces de adaptarse al cambio tecnológico, así como apropiar y",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "¿Qué profesores de la EISC están adscritos específicamente al grupo de investigación GUIA (Grupo de Univalle en Inteligencia Artificial)?": {
     "anclas": [
-      "Grupo de Univalle en Inteligencia Artificial"
+      "GUIA",
+      "Inteligencia Artificial"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": "upo de Investigación en  Interacción Humano-Computador (CAMALEON), Grupo de Estudios Doctorales en Informática  (GEDI), Grupo de Univalle en Inteligencia Artificial (GUIA), Multimedia y Visión Computacional,  Grupo de Investigación en Tecnologías de Información y Comunicación (GOTIC). Esto le permite  a los estudiantes involucrarse como monitores en proyecto",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "",
+    "fuente_evidencia": "7RAAC_Ingenierias Sistemas UV-24042025.pdf",
+    "pagina_evidencia": "57",
+    "evidencia": "académicos, tales como conferencias y maratones de programación, que enriquecen la experiencia formativa de los estudiantes.  La Facultad de Ingeniería y la Universidad promueven el desarrollo físico, psicoafectivo, espiritual y mental de los estudiantes a través de eventos deportivos y culturales. Estos incluyen obras de teatro, danzas y conferencias, cuya programación se difunde mediante carteleras y medios digitales. La Vicerrectoría de Bienestar Universitario también organiza torneos y apoya la creación de grupos de danza, teatro y acondicionamiento físico, brindando oportunidades para la ",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "¿A qué se atribuye que la tasa de deserción del programa se haya mantenido por debajo del promedio institucional en los últimos periodos?": {
     "anclas": [
-      "tasa de deserción"
+      "7.65%",
+      "7.71%",
+      "SPADIES",
+      "DEXIA"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": "r los  riesgos que origina la deserción. En la siguiente figura se presenta el plan de acción a  seguir para reducir la tasa de deserción estudiantil según cada uno de los componentes.           Además, como parte del plan de acción se tienen actividades específicas dentro de unos  objetivos a alcanzar, una técnica, un tiempo, lugar, responsable, con unos re",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "La deserción SPADIES 2017-2022 del programa promedió 7.65% frente al 7.71% institucional de Univalle, apoyada por estrategias como DEXIA, consejería docente, ASES y seguimiento personalizado.",
+    "fuente_evidencia": "7RAAC_Ingenierias Sistemas UV-24042025.pdf",
+    "pagina_evidencia": "66",
+    "evidencia": "| Año | Periodo | Matriculados Primer semestre | Total | Graduados | Tasa de deserción por período según SPADIES | Tasa de retención por periodo de SPADIES retención por periodo de | | --- | --- | --- | --- | --- | --- | --- | |  |  |  |  |  |  | SPADIES | |  | II | 40 | 470 | 39 | 8.58% | 91.42% |  Fuente: SPADIES y Programa Académico Ingeniería de Sistemas, 2024  Tabla 2.6. Estudiantes admitidos por Transferencia y Traslado  | Tipo de solicitud | 2022-I | 2022-II | 2023-I | 2023-II | 2024-I | Total | | --- | --- | --- | --- | --- | --- | --- | | Transferencias obligatorias por (BRA) | 0 | 0 ",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "¿Por qué se realizó la reforma curricular del programa de Ingeniería de Sistemas y qué referentes internacionales (ej. ACM/IEEE CC2020) la sustentan?": {
     "anclas": [
-      "CC2020"
+      "CC2020",
+      "ACM",
+      "IEEE",
+      "competencias"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": "........................... 79            VI  LISTADO DE FIGURAS  Figura 1  Nivel de soporte de las 88 competencias del CC2020 sugeridas para currículos  del campo Sistemas de Información ................................................................. 15  Figura 2  Nivel de soporte de las 60 competencias del CC2020 sugeridas para currículos  del campo Inge",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "",
+    "fuente_evidencia": "7RAAC_Ingenierias Sistemas UV-24042025.pdf",
+    "pagina_evidencia": "45",
+    "evidencia": "Esta comisión estableció principios meso-curriculares (a nivel de la facultad) y micro-curriculares (a nivel de programa) enfocados en Sensibilidades, Capacidades y Competencias (SCC) dentro del currículo. Estos principios permiten evaluar y observar los resultados de aprendizaje desde las actividades de formación y evaluación. La política curricular de la Universidad y la propuesta de reforma de la Facultad constituyen pilares fundamentales en la revisión y actualización del currículo del programa de Ingeniería de Sistemas, garantizando que el programa se mantenga pertinente y actualizado en ",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "¿Qué mecanismos y herramientas (ej. Semáforo de Alertas, ASES) utiliza el programa para el seguimiento y la caracterización de estudiantes en riesgo de deserción?": {
     "anclas": [
-      "Semáforo de Alertas"
+      "Semáforo de Alertas",
+      "ASES",
+      "cinco dimensiones",
+      "socioeducativos"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": " de  Excepción. Su objetivo es facilitar la adaptación y éxito académico de estos estudiantes. Utilizan  la herramienta Semáforo de Alertas, que analiza deserción y fracaso académico a través de cinco  dimensiones: individual, familiar, académica, económica y de vida universitaria. Cada dimensión  abarca temas específicos que los monitores socioeducativos ut",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "Estrategia ASES y herramienta Semáforo de Alertas, que analiza riesgo en cinco dimensiones (individual, familiar, académica, económica y de vida universitaria) mediante monitores socioeducativos.",
+    "fuente_evidencia": "7RAAC_Ingenierias Sistemas UV-24042025.pdf",
+    "pagina_evidencia": "64",
+    "evidencia": "| Nombre | Periodos | | --- | --- | | Nicolás Lasso | 2019/02-2020/01 | | Santiago Zuluaga | 2018-2020 | | Juan David Rubio | 2021-2023/02 |  Fuente: Informe GRACA, 2024  De otra parte, la Universidad del Valle cuenta con la estrategia ASES (Link:https://ases.univalle.edu.co/), un equipo interdisciplinario que apoya a estudiantes de primeros semestres beneficiarios de Ser Pilo Paga, Generación E y admitidos por Condición de Excepción. Su objetivo es facilitar la adaptación y éxito académico de estos estudiantes. Utilizan la herramienta Semáforo de Alertas, que analiza deserción y fracaso acadé",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "¿Cuáles son los factores de autoevaluación aplicados al programa de Tecnología en Desarrollo de Software (TEDESOFT), adscrito a la misma escuela?": {
     "anclas": [
-      "Tecnología en Desarrollo de Software"
+      "Tecnología en Desarrollo de Software",
+      "TEDESOFT",
+      "Factor 1",
+      "Factor 6"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": "Escuela de Ingeniería de Sistemas y Computación  MAURICIO EDUARDO FERNÁNDEZ NARVÁEZ  Director del Programa Académico de Tecnología en Desarrollo de Software  COMITÉ DE REDISEÑO CURRICULAR DE LA EISC  RAÚL ERNESTO GUTIÉRREZ DE PIÑERES  Director de Escuela de Ingeniería de Sistemas y Computación  BEATRIZ EUGENIA FLORIÁN GAVIRIA  Directora de Programa Académico",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "",
+    "fuente_evidencia": "7RAAC_Ingenierias Sistemas UV-24042025.pdf",
+    "pagina_evidencia": "181",
+    "evidencia": "y participación en eventos comunitarios, sino también en el involucramiento activo de los estudiantes.  Particularmente, los estudiantes contribuyen a la proyección social a través de prácticas profesionales y pasantías en empresas e instituciones que enfrentan retos tecnológicos y organizacionales. Estas experiencias permiten a los estudiantes aplicar sus conocimientos en la solución de problemas reales, impactando positivamente en el entorno social y económico. A su vez, estas interacciones generan retroalimentación valiosa que guía la mejora continua de los contenidos curriculares, aseguran",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "¿Qué diferencias sustanciales existen entre el Registro Calificado (obligatorio, Decreto 1330 de 2019) y la Acreditación de Alta Calidad (voluntaria, CNA)?": {
     "anclas": [
-      "Registro Calificado"
+      "Decreto 1330",
+      "registro calificado",
+      "Alta Calidad",
+      "CNA"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": "s de ajustes a la  resolución 047 del 16 de abril de 2020 del Consejo Académico:   1. En el proceso de modificación del registro calificado del programa académico de  Ingeniería de Sistemas Cali que se radicó en el Ministerio de Educación  Nacional el 23 de abril de 2020 bajo el código de proceso en la plataforma  SACES No. 53175 se aprobó con el oficio del ",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "",
+    "fuente_evidencia": "INFORME DE AUTOEVALUACION INSTITUCIONAL_v2023.pdf",
+    "pagina_evidencia": "112",
+    "evidencia": "Esta metodología de trabajo permite armonizar los procesos de registro calificado y acreditación en alta calidad, transformando la institución y atendiendo de manera rápida los cambios del entorno relacionados con el alcance de los principios en alta calidad educativa, haciendo énfasis en el cumplimiento de los planes de mejoramiento como un compromiso institucional de alta prioridad. La ilustración 4.3 evidencia la formulación y seguimiento de los planes de mejoramiento institucional y de programas, armonizado a la Guía No. 04 del CNA de 2020.  Ilustración 4.3. Formulación y seguimiento a pla",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   },
   "¿Cómo contribuye el bienestar universitario (Factor 9) al mejoramiento de la calidad, la permanencia y la graduación (Factor 6) del programa de Ingeniería de Sistemas?": {
     "anclas": [
-      "Bienestar Universitario"
+      "Bienestar Universitario",
+      "Factor 9",
+      "Factor 6",
+      "permanencia"
     ],
     "anclas_no_encontradas": [],
-    "evidencia": "rativa    JAIME RICARDO CANTERA KINTZ  Vicerrector de Investigaciones    ANA CLAUDIA SANTAMARÍA GAITÁN  Vicerrectora de Bienestar Universitario    JESÚS ALBERTO HERNÁNDEZ SILVA  Decano de la Facultad de Salud    CARLOS ARTURO LOZANO MONCADA   Decano de la Facultad de Ingeniería    LUIS JAVIER ECHEVERRI VÉLEZ  Decano de la Facultad de Artes Integradas    DARÍ",
-    "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus"
+    "hechos_referencia": "",
+    "fuente_evidencia": "ANEXO 20. INFORME DE AUTOEVALUACIÓN CON FINES DE RENOVACIÓN DE ACREDITACIÓN DE ALTA CALIDAD PARA EL PROGRAMA ACADÉMICO DE INGENIERÍA DE SISTEMAS.pdf",
+    "pagina_evidencia": "6",
+    "evidencia": "CONCLUSIONES DEL FACTOR 3 - APRECIACIÓN GLOBAL DEL FACTOR Factor 4. Procesos Académicos Característica 16. Integralidad del currículo Característica 17. Flexibilidad del currículo Característica 18. Interdisciplinariedad Característica 19. Metodologías de enseñanza y aprendizaje Característica 20. Sistema de evaluación de estudiantes Característica 21.Trabajos de los estudiantes Característica 22. Evaluación y autorregulación del programa Característica 23. Extensión o Proyección Social Característica 24. Recursos Bibliográficos Característica 25. Recursos informáticos y de comunicación Caract",
+    "metodo": "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
   }
 }

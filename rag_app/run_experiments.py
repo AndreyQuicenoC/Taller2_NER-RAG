@@ -9,7 +9,7 @@ Se cubren por bloques las preguntas del taller y siempre hay más de
 """
 from __future__ import annotations
 
-import argparse, json, os, sys, time
+import argparse, json, os, re, sys, time
 from pathlib import Path
 
 import numpy as np
@@ -28,24 +28,105 @@ OUT_CSV = ROOT / "results" / "rag_experiments.csv"
 OUT_SUM = ROOT / "results" / "rag_summary.json"
 GOLD_OUT = ROOT / "results" / "gold_verificado.json"
 
-# Anclas candidatas: solo entran al gold si aparecen literalmente en el corpus.
+# Anclas factuales candidatas (cifras, nombres propios, tablas concretas; sin frases genéricas de índice)
 CANDIDATOS = {
-    PREGUNTA_FIJA: ["tasa de graduación"],
-    "What is the graduation rate of the Systems Engineering program at Universidad del Valle?": ["tasa de graduación"],
-    "¿Qué programas de pregrado ofrece la Escuela de Ingeniería de Sistemas y Computación además del programa de Ingeniería de Sistemas?": ["Tecnología en Desarrollo de Software"],
-    "¿Cuáles son los 12 factores de calidad evaluados por el Consejo Nacional de Acreditación (CNA) para la acreditación de alta calidad de programas de pregrado?": ["Consejo Nacional de Acreditación"],
-    "¿Qué establece el Decreto 1330 de 2019 respecto a las condiciones mínimas de calidad para el otorgamiento del registro calificado?": ["Decreto 1330"],
-    "¿Cuántos profesores de tiempo completo (nombrados) conforman actualmente la planta docente del programa de Ingeniería de Sistemas de la EISC?": ["tiempo completo"],
-    "¿Cuáles son los grupos de investigación adscritos a la Escuela de Ingeniería de Sistemas y Computación (EISC)?": ["Grupo de Univalle en Inteligencia Artificial"],
-    "¿Qué significan las siglas PAIS y cuál es el objetivo general de este programa académico según su Proyecto Educativo?": ["Programa Académico de Ingeniería de Sistemas"],
-    "¿Qué profesores de la EISC están adscritos específicamente al grupo de investigación GUIA (Grupo de Univalle en Inteligencia Artificial)?": ["Grupo de Univalle en Inteligencia Artificial"],
-    "¿A qué se atribuye que la tasa de deserción del programa se haya mantenido por debajo del promedio institucional en los últimos periodos?": ["tasa de deserción"],
-    "¿Por qué se realizó la reforma curricular del programa de Ingeniería de Sistemas y qué referentes internacionales (ej. ACM/IEEE CC2020) la sustentan?": ["CC2020"],
-    "¿Qué mecanismos y herramientas (ej. Semáforo de Alertas, ASES) utiliza el programa para el seguimiento y la caracterización de estudiantes en riesgo de deserción?": ["Semáforo de Alertas"],
-    "¿Cuáles son los factores de autoevaluación aplicados al programa de Tecnología en Desarrollo de Software (TEDESOFT), adscrito a la misma escuela?": ["Tecnología en Desarrollo de Software"],
-    "¿Qué diferencias sustanciales existen entre el Registro Calificado (obligatorio, Decreto 1330 de 2019) y la Acreditación de Alta Calidad (voluntaria, CNA)?": ["Registro Calificado"],
-    "¿Cómo contribuye el bienestar universitario (Factor 9) al mejoramiento de la calidad, la permanencia y la graduación (Factor 6) del programa de Ingeniería de Sistemas?": ["Bienestar Universitario"],
+    PREGUNTA_FIJA: [
+        "Tabla 6.1", "Tabla 6.2", "5.22", "5.21", "5.37", "5.16", "5.14",
+        "104.4", "104.2", "107.4", "103.2", "102.8", "85.2",
+    ],
+    "What is the graduation rate of the Systems Engineering program at Universidad del Valle?": [
+        "Tabla 6.1", "Tabla 6.2", "5.22", "5.21", "5.37", "5.16", "5.14",
+        "104.4", "104.2", "107.4", "103.2", "102.8", "85.2",
+    ],
+    "¿Qué programas de pregrado ofrece la Escuela de Ingeniería de Sistemas y Computación además del programa de Ingeniería de Sistemas?": [
+        "Tecnología en Desarrollo de Software", "TEDESOFT", "2724", "Tecnología en Sistemas de Información",
+    ],
+    "¿Cuáles son los 12 factores de calidad evaluados por el Consejo Nacional de Acreditación (CNA) para la acreditación de alta calidad de programas de pregrado?": [
+        "Proyecto educativo", "Estudiantes", "Profesores", "Egresados", "Bienestar", "Permanencia y graduación",
+    ],
+    "¿Qué establece el Decreto 1330 de 2019 respecto a las condiciones mínimas de calidad para el otorgamiento del registro calificado?": [
+        "Decreto 1330", "condiciones de calidad", "registro calificado", "resultados de aprendizaje",
+    ],
+    "¿Cuántos profesores de tiempo completo (nombrados) conforman actualmente la planta docente del programa de Ingeniería de Sistemas de la EISC?": [
+        "tiempo completo", "nombrados", "doctorado", "maestría",
+    ],
+    "¿Cuáles son los grupos de investigación adscritos a la Escuela de Ingeniería de Sistemas y Computación (EISC)?": [
+        "AVISPA", "GUIA", "CAMALEON", "GEDI", "GOTIC", "Bioinformática",
+    ],
+    "¿Qué significan las siglas PAIS y cuál es el objetivo general de este programa académico según su Proyecto Educativo?": [
+        "Programa Académico de Ingeniería de Sistemas", "PAIS", "objetivo",
+    ],
+    "¿Qué profesores de la EISC están adscritos específicamente al grupo de investigación GUIA (Grupo de Univalle en Inteligencia Artificial)?": [
+        "GUIA", "Inteligencia Artificial",
+    ],
+    "¿A qué se atribuye que la tasa de deserción del programa se haya mantenido por debajo del promedio institucional en los últimos periodos?": [
+        "7.65%", "7.71%", "SPADIES", "DEXIA",
+    ],
+    "¿Por qué se realizó la reforma curricular del programa de Ingeniería de Sistemas y qué referentes internacionales (ej. ACM/IEEE CC2020) la sustentan?": [
+        "CC2020", "ACM", "IEEE", "competencias",
+    ],
+    "¿Qué mecanismos y herramientas (ej. Semáforo de Alertas, ASES) utiliza el programa para el seguimiento y la caracterización de estudiantes en riesgo de deserción?": [
+        "Semáforo de Alertas", "ASES", "cinco dimensiones", "socioeducativos",
+    ],
+    "¿Cuáles son los factores de autoevaluación aplicados al programa de Tecnología en Desarrollo de Software (TEDESOFT), adscrito a la misma escuela?": [
+        "Tecnología en Desarrollo de Software", "TEDESOFT", "Factor 1", "Factor 6",
+    ],
+    "¿Qué diferencias sustanciales existen entre el Registro Calificado (obligatorio, Decreto 1330 de 2019) y la Acreditación de Alta Calidad (voluntaria, CNA)?": [
+        "Decreto 1330", "registro calificado", "Alta Calidad", "CNA",
+    ],
+    "¿Cómo contribuye el bienestar universitario (Factor 9) al mejoramiento de la calidad, la permanencia y la graduación (Factor 6) del programa de Ingeniería de Sistemas?": [
+        "Bienestar Universitario", "Factor 9", "Factor 6", "permanencia",
+    ],
 }
+
+HECHOS_REFERENCIA = {
+    PREGUNTA_FIJA: (
+        "En 7RAAC_Ingenierias Sistemas UV-24042025.pdf (Ingeniería de Sistemas, pp. 185-186): "
+        "Tabla 6.1 reporta admitidos a primer semestre, graduados en tiempo estipulado y años promedio de duración: "
+        "2014->2019: 27/60 (45.0%, 5.22 años), 2015->2020: 28/57 (49.1%, 5.21 años), "
+        "2016->2021: 24/76 (31.6%, 5.37 años), 2017->2022: 24/82 (29.3%, 5.16 años), "
+        "2018->2023: 20/85 (23.5%, 5.14 años), 2019->2024: 15/85 (17.6%, 4.26* años). "
+        "Tabla 6.2 (titulada tasa de graduación) reporta la Tasa de duración en el programa (% respecto a 5 años nominales): "
+        "2014: 104.4%, 2015: 104.2%, 2016: 107.4%, 2017: 103.2%, 2018: 102.8%, 2019: 85.2%. "
+        "No confundir con TEDESOFT (Tablas 57-58, Plan 2724)."
+    ),
+    "What is the graduation rate of the Systems Engineering program at Universidad del Valle?": (
+        "In 7RAAC_Ingenierias Sistemas UV-24042025.pdf (pp. 185-186): Table 6.1 reports admitted vs graduated on time "
+        "(2014: 27/60 = 45.0%, 2015: 28/57 = 49.1%, 2016: 24/76 = 31.6%, 2017: 24/82 = 29.3%, 2018: 20/85 = 23.5%, 2019: 15/85 = 17.6%, "
+        "avg duration 5.22 to 4.26* years); Table 6.2 reports Program Duration Rate (% of 5 nominal years): "
+        "104.4%, 104.2%, 107.4%, 103.2%, 102.8%, 85.2%."
+    ),
+    "¿Qué programas de pregrado ofrece la Escuela de Ingeniería de Sistemas y Computación además del programa de Ingeniería de Sistemas?": (
+        "Además de Ingeniería de Sistemas (PAIS), la EISC ofrece Tecnología en Desarrollo de Software (TEDESOFT, Plan 2724), "
+        "que reemplazó a Tecnología en Sistemas de Información (PATSI, Plan 2711)."
+    ),
+    "¿Cuáles son los grupos de investigación adscritos a la Escuela de Ingeniería de Sistemas y Computación (EISC)?": (
+        "Grupos EISC: AVISPA, Bioinformática, CAMALEON, GEDI, GUIA (Grupo de Univalle en Inteligencia Artificial), "
+        "Multimedia y Visión por Computador, y GOTIC."
+    ),
+    "¿A qué se atribuye que la tasa de deserción del programa se haya mantenido por debajo del promedio institucional en los últimos periodos?": (
+        "La deserción SPADIES 2017-2022 del programa promedió 7.65% frente al 7.71% institucional de Univalle, "
+        "apoyada por estrategias como DEXIA, consejería docente, ASES y seguimiento personalizado."
+    ),
+    "¿Qué mecanismos y herramientas (ej. Semáforo de Alertas, ASES) utiliza el programa para el seguimiento y la caracterización de estudiantes en riesgo de deserción?": (
+        "Estrategia ASES y herramienta Semáforo de Alertas, que analiza riesgo en cinco dimensiones "
+        "(individual, familiar, académica, económica y de vida universitaria) mediante monitores socioeducativos."
+    ),
+}
+
+JUDGE_SYSTEM_MSG = (
+    "Eres un evaluador estricto y objetivo de sistemas RAG académicos de la Universidad del Valle.\n"
+    "Califica la RESPUESTA GENERADA del 1 al 3 comparándola contra la PREGUNTA, el CONTEXTO RECUPERADO y los HECHOS DE REFERENCIA (GOLD).\n"
+    "Reglas obligatorias:\n"
+    "- 1 = incorrecta, inventa cifras, está vacía, o se niega a responder ('no se encuentra', 'no contiene', 'no es posible') "
+    "SIN entregar las cifras clave de los HECHOS DE REFERENCIA (p. ej. omite las cifras reales de Ingeniería de Sistemas cuando existen en el GOLD). "
+    "NUNCA califiques con 3 una negativa sin cifras cuando el dato existe.\n"
+    "- 2 = parcialmente correcta o incompleta: entrega solo una parte de las cifras reales de Ingeniería de Sistemas "
+    "(p. ej. solo Tabla 6.2 sin los graduados/admitidos de Tabla 6.1, o solo algunos años), o mezcla datos de otro programa (TEDESOFT/TSI) sin priorizar Ingeniería de Sistemas.\n"
+    "- 3 = precisa y completa en español: reporta las cifras exactas de Ingeniería de Sistemas (cohortes de Tabla 6.1 y/o Tabla 6.2 con sus valores reales y fuentes), "
+    "distingue claramente tasa de graduación en tiempo estipulado frente a tasa de duración y no confunde programas.\n"
+    "Responde ÚNICAMENTE con un solo dígito: 1, 2 o 3."
+)
 
 
 def cargar_preguntas() -> list[dict]:
@@ -59,20 +140,57 @@ def cargar_preguntas() -> list[dict]:
 
 
 def verificar_gold(docs: list[dict]) -> dict:
-    corpus = "\n".join(d["text"] for d in docs)
-    low = corpus.lower()
+    """
+    Verifica qué anclas factuales existen realmente en páginas no-índice del corpus
+    y guarda evidencia real (priorizando páginas con mayor coincidencia factual).
+    """
+    paginas_utiles = []
+    for d in docs:
+        src = d.get("archivo") or d.get("source", "")
+        prog = d.get("programa") or rag.inferir_programa(src)
+        if d.get("pages"):
+            for pg in d["pages"]:
+                txt = pg.get("text", "")
+                if txt and not rag.es_chunk_indice(txt):
+                    paginas_utiles.append((src, prog, pg.get("page", ""), txt))
+        else:
+            txt = d.get("text", "")
+            if txt and not rag.es_chunk_indice(txt):
+                paginas_utiles.append((src, prog, "", txt))
+
     gold = {}
     for pregunta, anclas in CANDIDATOS.items():
-        ok = [a for a in anclas if a.lower() in low]
+        encontradas: set[str] = set()
+        mejor = None
+        for src, prog, pno, txt in paginas_utiles:
+            hits_pg = [a for a in anclas if rag._ancla_en_texto(a, txt)]
+            if not hits_pg:
+                continue
+            encontradas.update(hits_pg)
+            score = len(hits_pg)
+            bonus = 0.5 if prog == "Ingeniería de Sistemas" and "tedesoft" not in pregunta.lower() else 0.0
+            cand = (score + bonus, src, prog, pno, txt)
+            if mejor is None or cand[0] > mejor[0]:
+                mejor = cand
+        ok = [a for a in anclas if a in encontradas]
         evidencia = ""
-        if ok:
-            i = low.find(ok[0].lower())
-            evidencia = corpus[max(0, i - 120) : i + 240].replace("\n", " ")
+        fuente_ev = ""
+        pagina_ev = ""
+        if mejor is not None:
+            _, fuente_ev, _, pno, txt = mejor
+            pagina_ev = str(pno)
+            evidencia = txt[:600].replace("\n", " ")
         gold[pregunta] = {
             "anclas": ok,
-            "anclas_no_encontradas": [a for a in anclas if a.lower() not in low],
+            "anclas_no_encontradas": [a for a in anclas if a not in ok],
+            "hechos_referencia": HECHOS_REFERENCIA.get(pregunta, ""),
+            "fuente_evidencia": fuente_ev,
+            "pagina_evidencia": pagina_ev,
             "evidencia": evidencia,
-            "metodo": "coincidencia literal de la ancla en el texto extraído de los PDF; la evidencia es un recorte del corpus",
+            "metodo": (
+                "anclas factuales verificadas en páginas no-índice extraídas con PyMuPDF (tablas Markdown + bloques); "
+                "calificar_por_anclas penaliza negativas con nota 1 y hit_mrr ignora índices/TOC"
+            ),
         }
     GOLD_OUT.parent.mkdir(parents=True, exist_ok=True)
     GOLD_OUT.write_text(json.dumps(gold, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -81,6 +199,11 @@ def verificar_gold(docs: list[dict]) -> dict:
 
 def fila_base(cfg, pregunta, hits, tiempos, respuesta, lat_gen, anclas, error=""):
     mets = rag.hit_mrr(hits, anclas)
+    ctx_summary = " || ".join(
+        f"[{h.get('archivo', h.get('source', ''))} | {h.get('programa', '')} | p.{h.get('pagina', '')}] "
+        f"{h['text'][:240].replace(chr(10), ' ')}"
+        for h in hits[:5]
+    )
     return {
         "config_id": cfg["config_id"],
         "bloque": cfg["bloque"],
@@ -105,18 +228,26 @@ def fila_base(cfg, pregunta, hits, tiempos, respuesta, lat_gen, anclas, error=""
         "top1_score": hits[0]["score"] if hits else None,
         "top1_id": hits[0]["id"] if hits else None,
         "top1_source": hits[0].get("source") if hits else None,
+        "top1_pagina": hits[0].get("pagina") if hits else None,
+        "top1_programa": hits[0].get("programa") if hits else None,
         "retrieved_ids": "|".join(str(h["id"]) for h in hits),
         "retrieved_scores": "|".join(f"{h['score']:.4f}" for h in hits),
         "retrieved_sources": "|".join(str(h.get("source", "")) for h in hits),
+        "retrieved_pages": "|".join(str(h.get("pagina", "")) for h in hits),
+        "retrieved_programas": "|".join(str(h.get("programa", "")) for h in hits),
         "top1_preview": (hits[0]["text"][:400] if hits else ""),
+        "retrieved_context_preview": ctx_summary[:1800],
         "t_embed": tiempos.get("t_embed"),
         "t_index": tiempos.get("t_index"),
         "t_retrieve": tiempos.get("t_retrieve"),
         "t_generate": lat_gen,
         "answer": respuesta,
-        "calificacion_auto": rag.calificar_por_anclas(respuesta, anclas) if respuesta else None,
+        "calificacion_auto": rag.calificar_por_anclas(respuesta, anclas) if respuesta else (1 if cfg.get("generar") and error else None),
         "calificacion_juez": None,
-        "metodo_calificacion": "anclas literales verificadas en el corpus: 3=todas, 2=alguna, 1=ninguna o error; calificacion_manual queda vacía para edición",
+        "metodo_calificacion": (
+            "anclas factuales (anti-índice y anti-negativas): negativa/error=1, parcial=2, factual completa=3; "
+            "calificacion_manual queda vacía para edición"
+        ),
         "calificacion_manual": "",
         "error": error,
         "generacion": cfg.get("generar", False),
@@ -195,7 +326,11 @@ def generar_esta(cfg, pregunta) -> bool:
         if pregunta["id"] == "fija":
             return True
         if pregunta["id"] == "en" and (
-            cfg["embedder"].startswith("BGE") or "e5-large" in cfg["embedder"] or cfg["embedder"].startswith("Sentence-BERT")
+            cfg["embedder"].startswith("BGE")
+            or "e5-large" in cfg["embedder"]
+            or "e5-base" in cfg["embedder"]
+            or "mpnet" in cfg["embedder"]
+            or cfg["embedder"].startswith("Sentence-BERT")
         ):
             return True
         if pregunta["id"] == "propia-1" and cfg["embedder"].startswith("Sentence-BERT"):
@@ -210,6 +345,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true", help="3 textos sintéticos, sin PDF ni LLM")
     ap.add_argument("--max-configs", type=int, default=0)
+    ap.add_argument("--refresh-gen", action="store_true", help="Re-genera respuestas LLM y juez sobre el CSV existente sin re-embeber")
+    ap.add_argument("--rejudge", action="store_true", help="Re-evalúa únicamente calificacion_juez (temperature=0.0) sobre el CSV existente")
     args = ap.parse_args()
     OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
 
@@ -253,6 +390,88 @@ def main():
     if not rag.env("OPENROUTER_API_KEY"):
         llm_key = "🦙 Llama3.1:8b    (Ollama local)"
         print("Sin OpenRouter: la generación intentará Ollama y, si falla, quedará el error literal.")
+
+    if args.rejudge:
+        if not OUT_CSV.exists():
+            raise SystemExit(f"No existe {OUT_CSV} para --rejudge")
+        df = pd.read_csv(OUT_CSV)
+        df["calificacion_juez"] = np.nan
+        df["metodo_calificacion"] = (
+            "anclas factuales (anti-índice y anti-negativas): negativa/error=1, parcial=2, factual completa=3; "
+            "calificacion_manual queda vacía para edición"
+        )
+        juzgar(df, llm_key, gold)
+        df.to_csv(OUT_CSV, index=False, encoding="utf-8")
+        print("REJUDGE OK")
+        return
+
+    if args.refresh_gen:
+        if not OUT_CSV.exists():
+            raise SystemExit(f"No existe {OUT_CSV} para --refresh-gen")
+        df = pd.read_csv(OUT_CSV)
+        for col in ("answer", "llm", "error", "metodo_calificacion"):
+            if col in df.columns:
+                df[col] = df[col].astype(object)
+        for col in ("t_generate", "calificacion_auto", "calificacion_juez"):
+            if col in df.columns:
+                df[col] = pd.to_numeric(df[col], errors="coerce").astype("float64")
+        chunk_cache: dict = {}
+        n_regen = 0
+        for idx, r in df.iterrows():
+            cfg_stub = {
+                "bloque": str(r.get("bloque") or ""),
+                "embedder": str(r.get("embedder") or ""),
+                "generar": bool(r.get("generacion")),
+            }
+            q_stub = {"id": str(r.get("question_id") or ""), "pregunta": str(r.get("question") or "")}
+            if not generar_esta(cfg_stub, q_stub):
+                continue
+            ckey = (str(r["chunk_mode"]), int(r["chunk_size"]), int(r["overlap"]))
+            if ckey not in chunk_cache:
+                if ckey[0] == "parrafos":
+                    chs = rag.segmentar_parrafos(docs, max_words=ckey[1])
+                else:
+                    chs = rag.segmentar_documentos(docs, ckey[1], ckey[2])
+                chunk_cache[ckey] = {str(c["id"]): c for c in chs}
+            cmap = chunk_cache[ckey]
+            r_ids = [x for x in str(r.get("retrieved_ids") or "").split("|") if x]
+            r_scores = [float(x) for x in str(r.get("retrieved_scores") or "").split("|") if x]
+            hits = []
+            for cid, sc in zip(r_ids, r_scores):
+                c = cmap.get(cid)
+                if c:
+                    hits.append({**c, "score": sc})
+            if not hits:
+                continue
+            anclas = (gold.get(q_stub["pregunta"]) or {}).get("anclas") or []
+            respuesta, lat = rag.generar(q_stub["pregunta"], hits, llm_key, max_tok=1100)
+            err = ""
+            if not respuesta or respuesta.startswith("ERROR") or respuesta.startswith("⚠️"):
+                err = (respuesta or "ERROR: respuesta vacía")[:300]
+            df.at[idx, "answer"] = respuesta
+            df.at[idx, "t_generate"] = lat
+            df.at[idx, "llm"] = llm_key
+            df.at[idx, "error"] = err
+            df.at[idx, "calificacion_auto"] = (
+                rag.calificar_por_anclas(respuesta, anclas) if respuesta else (1 if err else None)
+            )
+            df.at[idx, "calificacion_juez"] = np.nan
+            df.at[idx, "metodo_calificacion"] = (
+                "anclas factuales (anti-índice y anti-negativas): negativa/error=1, parcial=2, factual completa=3; "
+                "calificacion_manual queda vacía para edición"
+            )
+            n_regen += 1
+            print(f"regen {r['config_id']}[{q_stub['id']}] auto={df.at[idx, 'calificacion_auto']} len={len(respuesta)}", flush=True)
+        df.to_csv(OUT_CSV, index=False, encoding="utf-8")
+        juzgar(df, llm_key, gold)
+        df.to_csv(OUT_CSV, index=False, encoding="utf-8")
+        graficar(df)
+        prev_sum = json.loads(OUT_SUM.read_text(encoding="utf-8")) if OUT_SUM.exists() else {}
+        prev_sum["n_generaciones"] = int((df.get("answer", pd.Series(dtype=str)).fillna("").astype(str).str.len() > 0).sum())
+        prev_sum["llm"] = llm_key
+        OUT_SUM.write_text(json.dumps(prev_sum, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"REFRESH OK: n_regen={n_regen}, n_generaciones={prev_sum['n_generaciones']}")
+        return
 
     configs = construir_configs(cloud_ok)
     if args.max_configs:
@@ -304,9 +523,9 @@ def main():
                 respuesta, lat = "", None
                 err = ""
                 if generar_esta(cfg, q):
-                    respuesta, lat = rag.generar(q["pregunta"], hits[:3], llm_key, max_tok=320)
-                    if respuesta.startswith("ERROR") or respuesta.startswith("⚠️"):
-                        err = respuesta[:300]
+                    respuesta, lat = rag.generar(q["pregunta"], hits, llm_key, max_tok=1100)
+                    if not respuesta or respuesta.startswith("ERROR") or respuesta.startswith("⚠️"):
+                        err = (respuesta or "ERROR: respuesta vacía")[:300]
                 fila = fila_base(
                     cfg, q, hits,
                     {"t_embed": bundle["t_embed"], "t_index": bundle["t_index"], "t_retrieve": t_ret, "t_segment": t_seg},
@@ -345,8 +564,8 @@ def main():
         df["jaccard_vs_faiss_fija"] = jacc
     df.to_csv(OUT_CSV, index=False, encoding="utf-8")
 
-    # Juez LLM solo sobre la pregunta fija de 4 configs completas distintas
-    juzgar(df, llm_key)
+    # Juez LLM dedicado sobre todas las respuestas generadas de la pregunta fija e inglés
+    juzgar(df, llm_key, gold)
     df.to_csv(OUT_CSV, index=False, encoding="utf-8")
     graficar(df)
     resumen = {
@@ -366,40 +585,79 @@ def main():
     print(json.dumps(resumen, ensure_ascii=False, indent=2))
 
 
-def juzgar(df: pd.DataFrame, llm_key: str):
+def juzgar(df: pd.DataFrame, llm_key: str, gold: dict | None = None):
+    """Evalúa todas las configuraciones con respuesta generada en 'fija' y 'en' usando JUDGE_SYSTEM_MSG + contexto + gold."""
     if df.empty or "answer" not in df.columns:
         return
+    gold = gold or rag.cargar_gold()
     vistos = set()
     for idx, r in df.iterrows():
-        if r.get("question_id") != "fija":
+        qid = str(r.get("question_id") or "")
+        if qid not in {"fija", "en"}:
             continue
         if not r.get("generacion"):
             continue
-        ans = str(r.get("answer") or "")
-        if len(ans) < 40 or ans.startswith("ERROR") or ans.startswith("⚠️"):
+        raw_ans = r.get("answer")
+        if pd.isna(raw_ans):
             continue
-        if r["config_id"] in vistos:
+        ans = str(raw_ans).strip()
+        if not ans or ans.lower() == "nan" or ans.startswith("ERROR") or ans.startswith("⚠️"):
             continue
-        if len(vistos) >= 4:
-            break
+        clave = (r["config_id"], qid)
+        if clave in vistos:
+            continue
+        q_txt = str(r["question"])
+        g_info = gold.get(q_txt) or {}
+        hechos = g_info.get("hechos_referencia") or g_info.get("evidencia") or ""
+        anclas_txt = ", ".join(g_info.get("anclas") or [])
+        ctx = str(r.get("retrieved_context_preview") or r.get("top1_preview") or "")[:1600]
         prompt = (
-            "Califica la respuesta de 1 a 3. Responde SOLO el número.\n"
-            "1 = incorrecta o fuera de contexto\n2 = parcialmente correcta\n3 = precisa y fundamentada en el contexto\n\n"
-            f"PREGUNTA: {r['question']}\nRESPUESTA: {ans[:1200]}\nCALIFICACION:"
+            "Evalúa la respuesta generada con un solo número (1, 2 o 3).\n"
+            "Recuerda:\n"
+            "- Califica con 1 si la respuesta se niega ('no se encuentra', 'no contiene', 'no es posible') SIN dar las cifras de Ingeniería de Sistemas del GOLD.\n"
+            "- Califica con 2 si solo da cifras parciales (p. ej. solo Tabla 6.2 sin Tabla 6.1) o prioriza otro programa.\n"
+            "- Califica con 3 si entrega con precisión las cifras reales de Ingeniería de Sistemas (Tabla 6.1 y/o Tabla 6.2 según corresponda) distinguiendo indicadores y citando fuentes.\n\n"
+            f"PREGUNTA:\n{q_txt}\n\n"
+            f"HECHOS DE REFERENCIA (GOLD):\n{hechos}\nAnclas factuales: {anclas_txt}\n\n"
+            f"CONTEXTO RECUPERADO (RESUMEN):\n{ctx}\n\n"
+            f"RESPUESTA GENERADA:\n{ans[:2200]}\n\n"
+            "CALIFICACION (solo 1, 2 o 3):"
         )
-        texto, _ = rag.call_llm(prompt, llm_key, max_tok=8)
+        texto, _ = rag.call_llm(prompt, llm_key, max_tok=64, system_msg=JUDGE_SYSTEM_MSG, temperature=0.0)
         num = None
-        for ch in texto:
-            if ch in "123":
-                num = int(ch)
-                break
+        if not texto.startswith("ERROR") and not texto.startswith("⚠️"):
+            m = re.search(r"\b([123])\b", texto)
+            if m:
+                num = int(m.group(1))
         df.at[idx, "calificacion_juez"] = num
         df.at[idx, "metodo_calificacion"] = (
             str(r.get("metodo_calificacion") or "")
-            + f" | juez LLM ({llm_key}) sobre la pregunta fija, salida cruda recortada: {texto[:80]!r}"
+            + f" | juez LLM dedicado ({llm_key}) con contexto+gold, salida: {texto[:80]!r}"
         )
-        vistos.add(r["config_id"])
-        print(f"juez {r['config_id']} -> {num}", flush=True)
+        vistos.add(clave)
+        print(f"juez {r['config_id']}[{qid}] -> {num}", flush=True)
+
+
+def _short_emb(name: str) -> str:
+    s = str(name)
+    if "TF-IDF" in s:
+        return "TF-IDF (SVD-384)"
+    if "MiniLM" in s:
+        return "all-MiniLM-L6-v2"
+    if "bge-m3" in s.lower() or "BGE-M3" in s:
+        return "BAAI/bge-m3"
+    if "e5-large" in s:
+        return "multilingual-e5-large"
+    if "e5-base" in s:
+        return "multilingual-e5-base"
+    if "mpnet" in s:
+        return "mpnet-multilingual"
+    return s[:28]
+
+
+def _short_motor(name: str) -> str:
+    s = str(name).replace("☁️", "").strip()
+    return s
 
 
 def graficar(df: pd.DataFrame):
@@ -410,37 +668,68 @@ def graficar(df: pd.DataFrame):
     out.mkdir(parents=True, exist_ok=True)
     a = df[(df["bloque"] == "A_segmentacion") & (df["question_id"] == "fija")].copy()
     if not a.empty and a["top1_score"].notna().any():
-        fig, ax = plt.subplots(figsize=(7.2, 4.2))
+        fig, ax = plt.subplots(figsize=(7.5, 4.2))
         for ov_flag, g in a.assign(con_ov=a["overlap"] > 0).groupby("con_ov"):
             g = g.sort_values("chunk_size")
-            ax.plot(g["chunk_size"], g["top1_score"], marker="o", label="overlap = mitad" if ov_flag else "overlap = 0")
-        ax.set_xlabel("Chunk (palabras)")
-        ax.set_ylabel("Similitud del top-1")
-        ax.set_title("Pregunta fija · MiniLM · FAISS")
+            lbl = "overlap = mitad" if ov_flag else "overlap = 0"
+            ax.plot(g["chunk_size"], g["top1_score"], marker="o", linewidth=2, label=lbl)
+            for _, r in g.iterrows():
+                ax.annotate(f"{r['top1_score']:.3f}", (r["chunk_size"], r["top1_score"]),
+                            textcoords="offset points", xytext=(0, 6), ha="center", fontsize=8)
+        ax.set_xlabel("Tamaño de chunk (palabras)")
+        ax.set_ylabel("Similitud coseno top-1")
+        ax.set_title("Bloque A: Similitud top-1 vs tamaño de chunk (MiniLM + FAISS)")
+        ax.grid(True, linestyle="--", alpha=0.4)
         ax.legend()
         fig.tight_layout()
-        fig.savefig(out / "rag_scores_chunk.png", dpi=140)
+        fig.savefig(out / "rag_scores_chunk.png", dpi=150)
         plt.close()
 
     b = df[(df["bloque"] == "B_embedders") & (df["question_id"] == "fija")].copy()
     if not b.empty and b["top1_score"].notna().any():
-        fig, ax = plt.subplots(figsize=(8, 4.2))
-        labels = [e.split("(")[0][:28] for e in b["embedder"]]
-        ax.barh(labels, b["top1_score"])
-        ax.set_xlabel("Similitud top-1")
-        ax.set_title("Embedders · chunk 400 · overlap 200 · FAISS · pregunta fija")
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.3), sharey=True)
+        labels = [_short_emb(e) for e in b["embedder"]]
+        y = np.arange(len(labels))
+        ax1.barh(y, b["top1_score"], color="#2b6cb0")
+        ax1.set_yticks(y)
+        ax1.set_yticklabels(labels)
+        ax1.set_xlabel("Similitud top-1")
+        ax1.set_title("Similitud coseno top-1")
+        ax1.grid(axis="x", linestyle="--", alpha=0.4)
+        for i, v in enumerate(b["top1_score"]):
+            ax1.text(v + 0.01, i, f"{v:.3f}", va="center", fontsize=8)
+        ax1.set_xlim(0, min(1.12, float(b["top1_score"].max()) + 0.14))
+
+        mrr_vals = b["mrr"].fillna(0.0).values
+        colors_mrr = ["#2f855a" if v > 0 else "#c53030" for v in mrr_vals]
+        ax2.barh(y, mrr_vals, color=colors_mrr)
+        ax2.set_xlabel("MRR (pregunta fija)")
+        ax2.set_title("MRR con anclas factuales")
+        ax2.grid(axis="x", linestyle="--", alpha=0.4)
+        for i, v in enumerate(mrr_vals):
+            ax2.text(v + 0.02, i, f"{v:.2f}", va="center", fontsize=8)
+        ax2.set_xlim(0, 1.15)
+
+        fig.suptitle("Bloque B: Embedders (chunk=400, overlap=200, FAISS)", fontsize=11)
         fig.tight_layout()
-        fig.savefig(out / "rag_embedders.png", dpi=140)
+        fig.savefig(out / "rag_embedders.png", dpi=150)
         plt.close()
 
-    if "t_retrieve" in df.columns and df["t_retrieve"].notna().any():
-        g = df.groupby("motor", dropna=False)["t_retrieve"].mean().sort_values()
-        fig, ax = plt.subplots(figsize=(7, 3.8))
-        ax.barh(g.index.astype(str), g.values)
+    c_df = df[df["bloque"] == "C_motores"].copy()
+    sub_lat = c_df if (not c_df.empty and c_df["t_retrieve"].notna().any()) else df
+    if "t_retrieve" in sub_lat.columns and sub_lat["t_retrieve"].notna().any():
+        g = sub_lat.groupby("motor", dropna=False)["t_retrieve"].mean().sort_values()
+        fig, ax = plt.subplots(figsize=(7.6, 3.9))
+        labels = [_short_motor(m) for m in g.index]
+        ax.barh(labels, g.values, color="#4a5568")
         ax.set_xlabel("Latencia media de recuperación (s)")
-        ax.set_title("Latencia de retrieval por motor")
+        ax.set_title("Bloque C: Latencia media de retrieval por motor vectorial")
+        ax.grid(axis="x", linestyle="--", alpha=0.4)
+        for i, v in enumerate(g.values):
+            ax.text(v, i, f" {v:.4f}s", va="center", fontsize=8)
+        ax.set_xlim(0, float(g.max()) * 1.25 if float(g.max()) > 0 else 0.1)
         fig.tight_layout()
-        fig.savefig(out / "rag_latencia_motor.png", dpi=140)
+        fig.savefig(out / "rag_latencia_motor.png", dpi=150)
         plt.close()
 
 

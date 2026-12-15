@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-07T14:10:14",
+  "timestamp": "2026-12-14T22:44:50",
   "checks": {
     "HF_TOKEN": {
       "presente": true
@@ -23,7 +23,7 @@
       "torch": "2.11.0+cu128"
     },
     "corpus_cna": {
-      "dir": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\rag_app\\pdfs",
+      "dir": "C:\\Users\\ivana\\OneDrive\\Documentos\\8 Semestre\\pln\\Taller2_NER-RAG\\rag_app\\pdfs",
       "dir_relativo": "rag_app\\pdfs",
       "existe": true,
       "n_pdf": 30
@@ -34,36 +34,30 @@
       "nota": "El material del taller no incluye el dataset anotado de próstata; solo el texto clínico de prueba."
     },
     "fasttext": {
-      "vec": true,
+      "vec": false,
       "gz": true,
       "gz_bytes": 1285580896,
-      "vec_bytes": 4518599678
+      "vec_bytes": 0
     },
-    "disco_libre_gb": 58.53,
+    "disco_libre_gb": 20.43,
     "qdrant_cloud": {
-      "ok": false,
-      "error": "ImportError: DLL load failed while importing cygrpc: Una directiva de Control de aplicaciones bloqueó este archivo."
+      "ok": true,
+      "n_colecciones": 2
     },
     "openrouter": {
       "ok": true,
-      "n_modelos": 425,
-      "qwen3_8b": false
+      "n_modelos": 434,
+      "qwen3_5_9b": true,
+      "gpt_4o_mini": true,
+      "llama3_3_70b": true
     },
     "ollama": {
-      "ok": true,
-      "modelos": [
-        "qwen2.5-coder:1.5b-base",
-        "llama3.1:8b",
-        "deepseek-r1:14b",
-        "qwen2.5-coder:7b",
-        "qwen2.5-coder:14b",
-        "gpt-oss:20b",
-        "deepseek-r1:8b"
-      ]
+      "ok": false,
+      "error": "URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
     },
     "bitsandbytes": {
       "ok": true,
-      "version": "0.50.2"
+      "version": "0.51.0"
     },
     "cuda": {
       "torch_cuda": "12.8",
@@ -81,8 +75,8 @@
   "plan": {
     "rag_retrieval": true,
     "rag_generacion_openrouter": true,
-    "rag_qdrant_cloud": false,
-    "rag_ollama": true,
+    "rag_qdrant_cloud": true,
+    "rag_ollama": false,
     "ner_bilstm": true,
     "ner_beto": true,
     "ner_xlm_roberta": true,
@@ -92,7 +86,7 @@
   },
   "razones": [
     "No hay dataset anotado de próstata en el material: ese finetuning no se ejecuta.",
-    "Qdrant Cloud no quedó verificado; el barrido igual construye Qdrant en memoria y anota el fallo de Cloud si ocurre."
+    "Ollama no respondió; la generación del barrido usa OpenRouter si la clave es válida."
   ],
-  "elapsed_sec": 11.54
+  "elapsed_sec": 9.33
 }

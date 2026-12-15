@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Copia el código de *_execute.ipynb a los .ipynb base sin salidas ni execution_count."""
+"""Sincroniza código y salidas ejecutadas desde *_execute.ipynb a los .ipynb principales."""
 from __future__ import annotations
 
 import argparse
@@ -17,34 +17,29 @@ PAIRS = (
 )
 
 
-def sync_one(base_name: str) -> None:
+def sync_one(base_name: str, strip_outputs: bool = False) -> None:
     base_path = NB / base_name
     exec_path = NB / base_name.replace(".ipynb", "_execute.ipynb")
     if not exec_path.exists():
         raise SystemExit(f"Falta {exec_path}")
     ex = nbformat.read(exec_path, as_version=4)
-    base = nbformat.read(base_path, as_version=4) if base_path.exists() else nbformat.v4.new_notebook()
-    if len(base.cells) != len(ex.cells):
-        base.cells = ex.cells
-    else:
-        for i, ec in enumerate(ex.cells):
-            base.cells[i].source = ec.source
-            base.cells[i].cell_type = ec.cell_type
-    for cell in base.cells:
-        if cell.cell_type == "code":
-            cell.outputs = []
-            cell.execution_count = None
-    base.metadata = ex.metadata
-    nbformat.write(base, base_path)
-    print("sync_base", base_path.name, "celdas", len(base.cells))
+    if strip_outputs:
+        for cell in ex.cells:
+            if cell.cell_type == "code":
+                cell.outputs = []
+                cell.execution_count = None
+    nbformat.write(ex, base_path)
+    n_outs = sum(len(c.get("outputs", [])) for c in ex.cells if c.cell_type == "code")
+    print("sync_base", base_path.name, "celdas", len(ex.cells), "outputs", n_outs)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("notebooks", nargs="*", default=list(PAIRS))
+    ap.add_argument("--strip-outputs", action="store_true", help="Borrar salidas (por defecto se conservan)")
     args = ap.parse_args()
     for name in args.notebooks:
-        sync_one(name)
+        sync_one(name, strip_outputs=args.strip_outputs)
 
 
 if __name__ == "__main__":

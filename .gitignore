@@ -1,19 +1,34 @@
+# Entornos virtuales y caché Python
 .venv/
-.env
+venv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# Secretos y variables locales (solo se versiona .env.example)
+.env
+.env.*
+!.env.example
+
+# Empaquetados ZIP
+*.zip
+entrega/*.zip
+
+# Cachés, embeddings pesados, checkpoints y modelos locales descargados
+results/corpus_cache.jsonl
 cc.es.300.vec*
 checkpoints/
 models/
+hf_cache/
 *.pt
 *.bin
 *.safetensors
+*.gguf
 vectorstores/
-entrega/*.zip
-results/corpus_cache.jsonl
 .chroma/
 qdrant_data/
+
+# Logs y archivos del sistema
 *.log
 .DS_Store
 Thumbs.db

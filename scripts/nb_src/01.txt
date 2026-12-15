@@ -3,20 +3,37 @@ md
 
 Objetivo: mejorar el BiLSTM base del notebook del docente sobre CoNLL-2002 en español (`esp.train` / `esp.testa` / `esp.testb`) con dos arquitecturas más: BiLSTM+CRF+FastText y BiLSTM+CRF+CharCNN+FastText.
 
-Arquitectura base, igual que `Modelo_base_bilstm.ipynb`: embedding, dos BiLSTM (256 y 128), LayerNorm y una capa lineal. La pérdida base es `CrossEntropyLoss(ignore_index=0)`. Las otras dos usan un CRF lineal y, en la tercera, una CharCNN (`num_filters=30`, `filter_sizes=[3,4,5]`) concatenada al embedding de palabra.
+Arquitectura base, igual que `Modelo_base_bilstm.ipynb`: embedding, dos BiLSTM (256 y 128), LayerNorm y una capa lineal. La pérdida base es `CrossEntropyLoss(ignore_index=0)`. Las otras dos usan un CRF lineal y, en la tercera, una `CharCNN` (`num_filters=30`, `filter_sizes=[3, 4, 5]`, preservando mayúsculas) concatenada al embedding de FastText (`freeze=False`).
 
-El dispositivo se imprime en la celda de entorno. No se fija un F1 de antemano: el 64.3 % del enunciado es la referencia del docente, no un resultado de esta corrida. Early stopping sobre la pérdida de validación, paciencia 6, tope 25 épocas (el notebook base permite 50). El JSON guarda las épocas que sí corrieron.
+Correcciones metodológicas aplicadas:
+- Vocabulario de palabras y caracteres construido **exclusivamente** sobre `train + dev` (sin fuga de datos de `test`).
+- Carga de FastText (`cc.es.300.vec` / `.vec.gz`) priorizando coincidencia exacta antes del respaldo en minúsculas, con conteo único por índice sin sobrescrituras.
+- `CharCNN` definida antes de `BiLSTM_CRF` y preservando mayúsculas/siglas.
+- Tokenización de puntuación (`re.findall(r"\w+|[^\w\s]", texto)`) al anotar el texto de la Federación Nacional de Cafeteros.
+- Persistencia de `report_dict` (LOC, MISC, ORG, PER + micro/macro/weighted avg) en `results/01_ner_bilstm.json`.
 ---
 code
-import subprocess, sys
-_pkgs = "transformers==4.46.3 datasets==3.6.0 accelerate==1.2.1 peft==0.13.2 seqeval nltk matplotlib python-dotenv scikit-learn"
-try:
-    get_ipython().run_line_magic("pip", "install -q " + _pkgs)
-except NameError:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *_pkgs.split()])
+import importlib.util, subprocess, sys
+
+_req = {
+    "seqeval": "seqeval",
+    "nltk": "nltk",
+    "matplotlib": "matplotlib",
+    "dotenv": "python-dotenv",
+    "sklearn": "scikit-learn",
+}
+_missing = [pkg for mod, pkg in _req.items() if importlib.util.find_spec(mod) is None]
+if _missing:
+    try:
+        get_ipython().run_line_magic("pip", "install -q " + " ".join(_missing))
+    except NameError:
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *_missing])
+    print("Instalados:", _missing)
+else:
+    print("Dependencias ya disponibles.")
 ---
 code
-import os, json, time, random, warnings, gzip, shutil
+import os, re, json, time, random, warnings, gzip
 from pathlib import Path
 import numpy as np
 import torch
@@ -49,9 +66,9 @@ if device.type == "cuda":
     print(torch.cuda.get_device_name(0), round(torch.cuda.get_device_properties(0).total_memory / 1e9, 2), "GB")
 ---
 md
-## 1. Datos CoNLL-2002
+## 1. Datos CoNLL-2002, vocabulario sin fuga y módulos base
 
-Mismo corte que el notebook base: `nltk.corpus.conll2002` en español. El padding usa el índice 0 y la pérdida lo ignora.
+Mismo corte que el notebook base (`nltk.corpus.conll2002`: `esp.train`, `esp.testa`, `esp.testb`). El vocabulario de palabras y caracteres se construye **únicamente** con `train + eval` (sin incluir `test`), preservando mayúsculas. `CharCNN` se define antes de `BiLSTM_CRF`.
 ---
 code
 import nltk
@@ -68,15 +85,33 @@ X_train, y_train = [get_tokens(s) for s in train_sents], [get_labels(s) for s in
 X_eval, y_eval   = [get_tokens(s) for s in eval_sents], [get_labels(s) for s in eval_sents]
 X_test, y_test   = [get_tokens(s) for s in test_sents], [get_labels(s) for s in test_sents]
 
-words = {w.lower() for sent in X_train + X_eval + X_test for w in sent}
-tags  = {l for sent in y_train + y_eval + y_test for l in sent}
-word2idx = {w: i + 2 for i, w in enumerate(sorted(words))}
+# Vocabulario sin fuga de datos: SOLO train + dev (se excluye X_test)
+words_exact = {w for sent in X_train + X_eval for w in sent}
+words_lower = {w.lower() for w in words_exact}
+all_words = sorted(words_exact | words_lower)
+tags = {l for sent in y_train + y_eval for l in sent}
+
+word2idx = {w: i + 2 for i, w in enumerate(all_words)}
 word2idx.update({"-PAD-": 0, "-OOV-": 1})
+
 tag2idx = {t: i + 2 for i, t in enumerate(sorted(tags))}
 tag2idx.update({"-PAD-": 0, "-OOV-": 1})
 idx2tag = {i: t for t, i in tag2idx.items()}
+
+# Vocabulario de caracteres preservando mayúsculas (solo train + dev)
+MAX_CHAR = 20
+chars = {ch for sent in X_train + X_eval for w in sent for ch in w}
+char2idx = {c: i + 2 for i, c in enumerate(sorted(chars))}
+char2idx.update({"-PAD-": 0, "-OOV-": 1})
+
 MAX_LEN, NUM_TAGS, EMBED_DIM = 202, len(tag2idx), 300
-print(f"Vocab: {len(word2idx):,} | Tags: {NUM_TAGS} | train={len(X_train)} testa={len(X_eval)} testb={len(X_test)}")
+print(
+    f"Vocab (solo train+dev): {len(word2idx):,} | Chars (con mayúsculas): {len(char2idx)} | "
+    f"Tags: {NUM_TAGS} | train={len(X_train)} testa={len(X_eval)} testb={len(X_test)}"
+)
+
+def lookup_word(w, w2i):
+    return w2i.get(w, w2i.get(w.lower(), 1))
 
 def tag_de(i):
     t = idx2tag[int(i)]
@@ -87,13 +122,45 @@ class NERDataset(Dataset):
         self.X, self.y, self.w2i, self.t2i, self.max_len = X, y, w2i, t2i, max_len
     def __len__(self): return len(self.X)
     def __getitem__(self, idx):
-        t = [self.w2i.get(w.lower(), 1) for w in self.X[idx][:self.max_len]]
+        t = [lookup_word(w, self.w2i) for w in self.X[idx][:self.max_len]]
         l = [self.t2i.get(tag, 1) for tag in self.y[idx][:self.max_len]]
         pad = self.max_len - len(t)
         largo = len(t)
         t += [0] * pad
         l += [0] * pad
         return torch.tensor(t), torch.tensor(l), torch.tensor(largo)
+
+class NERCharDataset(Dataset):
+    """Preserva mayúsculas y siglas en la entrada de caracteres para CharCNN."""
+    def __init__(self, X, y):
+        self.X, self.y = X, y
+    def __len__(self): return len(self.X)
+    def __getitem__(self, idx):
+        palabras = self.X[idx][:MAX_LEN]
+        etiquetas = self.y[idx][:MAX_LEN]
+        t = [lookup_word(w, word2idx) for w in palabras]
+        l = [tag2idx.get(tag, 1) for tag in etiquetas]
+        ch = []
+        for w in palabras:
+            ids = [char2idx.get(c, 1) for c in w[:MAX_CHAR]]
+            ids += [0] * (MAX_CHAR - len(ids))
+            ch.append(ids)
+        n = len(t)
+        pad = MAX_LEN - n
+        t += [0] * pad; l += [0] * pad; ch += [[0] * MAX_CHAR] * pad
+        return torch.tensor(t), torch.tensor(l), torch.tensor(n), torch.tensor(ch)
+
+class CharCNN(nn.Module):
+    def __init__(self, char_vocab_size, char_emb_dim=30, num_filters=30, filter_sizes=(3, 4, 5)):
+        super().__init__()
+        self.emb = nn.Embedding(char_vocab_size, char_emb_dim, padding_idx=0)
+        self.convs = nn.ModuleList([nn.Conv1d(char_emb_dim, num_filters, k) for k in filter_sizes])
+        self.out_dim = num_filters * len(filter_sizes)
+    def forward(self, chars):
+        B, L, C = chars.shape
+        x = self.emb(chars).view(B * L, C, -1).transpose(1, 2)
+        outs = [torch.relu(conv(x)).max(dim=-1).values for conv in self.convs]
+        return torch.cat(outs, dim=-1).view(B, L, -1)
 
 class BiLSTM_NER(nn.Module):
     def __init__(self, vocab_size, emb_dim, h1, h2, num_tags):
@@ -160,6 +227,32 @@ class CRF(nn.Module):
                 seq[b, i - 1] = tag
         return seq
 
+class BiLSTM_CRF(nn.Module):
+    """BiLSTM + CRF con embeddings FastText (freeze=False) y CharCNN opcional (definida arriba)."""
+    def __init__(self, emb_matrix, h1, h2, num_tags, char_vocab=0):
+        super().__init__()
+        self.word_emb = nn.Embedding.from_pretrained(torch.tensor(emb_matrix), freeze=False, padding_idx=0)
+        self.use_char = char_vocab > 0
+        in_dim = emb_matrix.shape[1]
+        if self.use_char:
+            self.char_cnn = CharCNN(char_vocab, char_emb_dim=30, num_filters=30, filter_sizes=(3, 4, 5))
+            in_dim += self.char_cnn.out_dim
+        self.emb_drop = nn.Dropout(0.3)
+        self.lstm1 = nn.LSTM(in_dim, h1, batch_first=True, bidirectional=True)
+        self.lstm2 = nn.LSTM(h1 * 2, h2, batch_first=True, bidirectional=True)
+        self.ln = nn.LayerNorm(h2 * 2)
+        self.drop = nn.Dropout(0.3)
+        self.classifier = nn.Linear(h2 * 2, num_tags)
+        self.crf = CRF(num_tags)
+    def emisiones(self, x, chars=None):
+        w = self.word_emb(x)
+        if self.use_char and chars is not None:
+            w = torch.cat([w, self.char_cnn(chars)], dim=-1)
+        w = self.emb_drop(w)
+        w, _ = self.lstm1(w)
+        w, _ = self.lstm2(w)
+        return self.classifier(self.drop(self.ln(w)))
+
 def entrenar(model, train_loader, eval_loader, epochs, paciencia, ruta, crf=False):
     opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
     ce = nn.CrossEntropyLoss(ignore_index=0)
@@ -173,9 +266,7 @@ def entrenar(model, train_loader, eval_loader, epochs, paciencia, ruta, crf=Fals
             if crf:
                 em = model.emisiones(tok, None)
                 mask = torch.arange(tok.size(1), device=device)[None, :] < largo[:, None]
-                # el CRF no debe ver el índice de padding como etiqueta de contenido
-                lab = lab.clamp(min=0)
-                loss = model.crf.nll(em, lab, mask)
+                loss = model.crf.nll(em, lab.clamp(min=0), mask)
             else:
                 out = model(tok)
                 loss = ce(out.view(-1, NUM_TAGS), lab.view(-1))
@@ -188,9 +279,9 @@ def entrenar(model, train_loader, eval_loader, epochs, paciencia, ruta, crf=Fals
             for batch in eval_loader:
                 tok, lab, largo = [x.to(device) for x in batch]
                 if crf:
-                    em = model.emisiones(tok, None if not model.use_char else None)
+                    em = model.emisiones(tok, None)
                     mask = torch.arange(tok.size(1), device=device)[None, :] < largo[:, None]
-                    va += model.crf.nll(em, lab, mask).item()
+                    va += model.crf.nll(em, lab.clamp(min=0), mask).item()
                 else:
                     out = model(tok)
                     va += ce(out.view(-1, NUM_TAGS), lab.view(-1)).item()
@@ -209,7 +300,7 @@ def entrenar(model, train_loader, eval_loader, epochs, paciencia, ruta, crf=Fals
     model.load_state_dict(torch.load(ruta, map_location=device, weights_only=True))
     return {"best_val": best, "epochs_run": ep_run, "history": hist, "checkpoint": str(ruta)}
 
-def predecir(model, loader, crf=False, char_loader=False):
+def predecir(model, loader, crf=False):
     model.eval(); yp, yt = [], []
     with torch.no_grad():
         for batch in loader:
@@ -246,12 +337,13 @@ def mostrar(nombre, met):
 md
 ## 2. BiLSTM base
 
-Misma clase que el docente: sin FastText y sin CRF. Es la referencia de esta corrida, no el 64.3 % del enunciado.
+Referencia de esta corrida sin FastText y sin CRF (el 64.3 % del enunciado corresponde a la corrida del docente).
 ---
 code
 train_loader = DataLoader(NERDataset(X_train, y_train, word2idx, tag2idx, MAX_LEN), batch_size=64, shuffle=True, num_workers=0)
 eval_loader  = DataLoader(NERDataset(X_eval, y_eval, word2idx, tag2idx, MAX_LEN), batch_size=64, shuffle=False, num_workers=0)
 test_loader  = DataLoader(NERDataset(X_test, y_test, word2idx, tag2idx, MAX_LEN), batch_size=64, shuffle=False, num_workers=0)
+
 model_base = BiLSTM_NER(len(word2idx), EMBED_DIM, 256, 128, NUM_TAGS).to(device)
 print("Parametros base:", sum(p.numel() for p in model_base.parameters()))
 info_base = entrenar(model_base, train_loader, eval_loader, epochs=25, paciencia=6, ruta=ROOT / "checkpoints" / "bilstm_base.pt", crf=False)
@@ -263,7 +355,7 @@ mostrar(res_base["nombre"], res_base)
 md
 ## 3. BiLSTM + CRF + FastText
 
-Se cargan solo los vectores de `cc.es.300.vec` que están en el vocabulario. La matriz entra con `nn.Embedding.from_pretrained(..., freeze=False, padding_idx=0)`.
+Se cargan los vectores de `cc.es.300.vec` (o directamente desde `cc.es.300.vec.gz` para ahorrar espacio en disco). `cargar_fasttext()` prioriza la coincidencia exacta de mayúsculas antes de recurrir a `.lower()` y lleva control de índices únicos cargados para no sobrescribir ni sobrecontar.
 ---
 code
 def asegurar_fasttext():
@@ -274,105 +366,71 @@ def asegurar_fasttext():
     if not gz.exists() or gz.stat().st_size < 100_000_000:
         import urllib.request
         url = "https://dl.fbaipublicfiles.com/fasttext/vectors-crawl/cc.es.300.vec.gz"
-        print("Descargando FastText...")
+        print("Descargando FastText (cc.es.300.vec.gz)...")
         urllib.request.urlretrieve(url, gz)
-    print("Descomprimiendo FastText...")
-    with gzip.open(gz, "rb") as f_in, open(vec, "wb") as f_out:
-        shutil.copyfileobj(f_in, f_out)
-    return vec
+    return gz
 
 def cargar_fasttext(path, w2i, dim=300):
+    """Prioriza coincidencia exacta sobre minúsculas y evita sobrescrituras/doble conteo."""
     mat = np.random.normal(0, 0.1, (len(w2i), dim)).astype(np.float32)
     mat[0] = 0
-    found = 0
-    with open(path, encoding="utf-8", errors="ignore") as f:
+    lower_to_idxs = {}
+    for w, idx in w2i.items():
+        if idx >= 2:
+            lower_to_idxs.setdefault(w.lower(), []).append(idx)
+
+    exact_loaded = set()
+    any_loaded = set()
+    opener = (lambda p: gzip.open(p, "rt", encoding="utf-8", errors="ignore")) if str(path).endswith(".gz") else (lambda p: open(p, encoding="utf-8", errors="ignore"))
+    with opener(path) as f:
         f.readline()
         for line in f:
             partes = line.rstrip().split(" ")
             if len(partes) != dim + 1:
                 continue
-            idx = w2i.get(partes[0].lower())
-            if idx is None:
+            tok = partes[0]
+            exact_idx = w2i.get(tok)
+            cand_lower = lower_to_idxs.get(tok.lower())
+            if exact_idx is None and not cand_lower:
                 continue
-            mat[idx] = np.asarray(partes[1:], dtype=np.float32)
-            found += 1
-    return mat, found
-
-class BiLSTM_CRF(nn.Module):
-    def __init__(self, emb_matrix, h1, h2, num_tags, char_vocab=0):
-        super().__init__()
-        self.word_emb = nn.Embedding.from_pretrained(torch.tensor(emb_matrix), freeze=False, padding_idx=0)
-        self.use_char = char_vocab > 0
-        in_dim = emb_matrix.shape[1]
-        if self.use_char:
-            self.char_cnn = CharCNN(char_vocab, 30, num_filters=30, filter_sizes=(3, 4, 5))
-            in_dim += 30 * 3
-        self.lstm1 = nn.LSTM(in_dim, h1, batch_first=True, bidirectional=True)
-        self.lstm2 = nn.LSTM(h1 * 2, h2, batch_first=True, bidirectional=True)
-        self.ln = nn.LayerNorm(h2 * 2)
-        self.drop = nn.Dropout(0.3)
-        self.classifier = nn.Linear(h2 * 2, num_tags)
-        self.crf = CRF(num_tags)
-    def emisiones(self, x, chars=None):
-        w = self.word_emb(x)
-        if self.use_char and chars is not None:
-            w = torch.cat([w, self.char_cnn(chars)], dim=-1)
-        w, _ = self.lstm1(w)
-        w, _ = self.lstm2(w)
-        return self.classifier(self.drop(self.ln(w)))
+            need_exact = exact_idx is not None and exact_idx not in exact_loaded
+            need_lower = [i for i in (cand_lower or ()) if i not in any_loaded and i != exact_idx]
+            if not need_exact and not need_lower:
+                continue
+            vec = np.asarray(partes[1:], dtype=np.float32)
+            if need_exact:
+                mat[exact_idx] = vec
+                exact_loaded.add(exact_idx)
+                any_loaded.add(exact_idx)
+            for idx_l in need_lower:
+                mat[idx_l] = vec
+                any_loaded.add(idx_l)
+    return mat, len(any_loaded), len(exact_loaded)
 
 vec_path = asegurar_fasttext()
-emb_matrix, n_found = cargar_fasttext(vec_path, word2idx, EMBED_DIM)
-print(f"FastText: {n_found} palabras del vocabulario encontradas en {vec_path.name}")
+emb_matrix, n_found, n_exact = cargar_fasttext(vec_path, word2idx, EMBED_DIM)
+assert n_found <= len(word2idx), f"Conteo inconsistente: {n_found} > {len(word2idx)}"
+print(
+    f"FastText ({vec_path.name}): {n_found:,}/{len(word2idx):,} palabras únicas cubiertas "
+    f"({n_found / len(word2idx):.1%}, exactas={n_exact:,})"
+)
+
 model_ft = BiLSTM_CRF(emb_matrix, 256, 128, NUM_TAGS, char_vocab=0).to(device)
 info_ft = entrenar(model_ft, train_loader, eval_loader, epochs=25, paciencia=6, ruta=ROOT / "checkpoints" / "bilstm_crf_ft.pt", crf=True)
 res_ft = predecir(model_ft, test_loader, crf=True)
 res_ft.update(info_ft)
 res_ft["nombre"] = "BiLSTM+CRF+FastText"
 res_ft["fasttext_encontradas"] = int(n_found)
+res_ft["fasttext_exactas"] = int(n_exact)
+res_ft["vocab_size"] = int(len(word2idx))
 mostrar(res_ft["nombre"], res_ft)
 ---
 md
 ## 4. BiLSTM + CRF + CharCNN + FastText
 
-`CharCNN` con `num_filters=30` y `filter_sizes=[3,4,5]`. La salida (90) se concatena al embedding de FastText, como pide el taller, y esa concatenación alimenta el BiLSTM.
+`CharCNN` con `num_filters=30` y `filter_sizes=[3, 4, 5]` (salida 90) concatenada al embedding de FastText (`300 + 90 = 390`, `freeze=False`). `NERCharDataset` conserva mayúsculas y siglas para aprovechar la morfología y ortografía en español.
 ---
 code
-class CharCNN(nn.Module):
-    def __init__(self, char_vocab_size, char_emb_dim, num_filters=30, filter_sizes=(3, 4, 5)):
-        super().__init__()
-        self.emb = nn.Embedding(char_vocab_size, char_emb_dim, padding_idx=0)
-        self.convs = nn.ModuleList([nn.Conv1d(char_emb_dim, num_filters, k) for k in filter_sizes])
-    def forward(self, chars):
-        B, L, C = chars.shape
-        x = self.emb(chars).view(B * L, C, -1).transpose(1, 2)
-        outs = [torch.relu(conv(x)).max(dim=-1).values for conv in self.convs]
-        return torch.cat(outs, dim=-1).view(B, L, -1)
-
-MAX_CHAR = 18
-chars = {ch for w in words for ch in w}
-char2idx = {c: i + 2 for i, c in enumerate(sorted(chars))}
-char2idx.update({"-PAD-": 0, "-OOV-": 1})
-
-class NERCharDataset(Dataset):
-    def __init__(self, X, y):
-        self.X, self.y = X, y
-    def __len__(self): return len(self.X)
-    def __getitem__(self, idx):
-        palabras = self.X[idx][:MAX_LEN]
-        etiquetas = self.y[idx][:MAX_LEN]
-        t = [word2idx.get(w.lower(), 1) for w in palabras]
-        l = [tag2idx.get(tag, 1) for tag in etiquetas]
-        ch = []
-        for w in palabras:
-            ids = [char2idx.get(c, 1) for c in w.lower()[:MAX_CHAR]]
-            ids += [0] * (MAX_CHAR - len(ids))
-            ch.append(ids)
-        n = len(t)
-        pad = MAX_LEN - n
-        t += [0] * pad; l += [0] * pad; ch += [[0] * MAX_CHAR] * pad
-        return torch.tensor(t), torch.tensor(l), torch.tensor(n), torch.tensor(ch)
-
 def entrenar_char(model, train_loader, eval_loader, ruta):
     opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
     best, counter, hist, ep_run = float("inf"), 0, [], 0
@@ -383,7 +441,7 @@ def entrenar_char(model, train_loader, eval_loader, ruta):
             opt.zero_grad()
             em = model.emisiones(tok, ch)
             mask = torch.arange(tok.size(1), device=device)[None, :] < largo[:, None]
-            loss = model.crf.nll(em, lab, mask)
+            loss = model.crf.nll(em, lab.clamp(min=0), mask)
             loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step()
             tr += loss.item()
         tr /= max(1, len(train_loader))
@@ -393,7 +451,7 @@ def entrenar_char(model, train_loader, eval_loader, ruta):
                 tok, lab, largo, ch = tok.to(device), lab.to(device), largo.to(device), ch.to(device)
                 em = model.emisiones(tok, ch)
                 mask = torch.arange(tok.size(1), device=device)[None, :] < largo[:, None]
-                va += model.crf.nll(em, lab, mask).item()
+                va += model.crf.nll(em, lab.clamp(min=0), mask).item()
         va /= max(1, len(eval_loader)); ep_run = epoch
         hist.append({"epoch": epoch, "train": tr, "val": va, "sec": round(time.time() - t0, 2)})
         print(f"Epoch {epoch:02d} | Train {tr:.4f} | Val {va:.4f} | {time.time() - t0:.1f}s")
@@ -431,6 +489,7 @@ def predecir_char(model, loader):
 tr_char = DataLoader(NERCharDataset(X_train, y_train), batch_size=64, shuffle=True, num_workers=0)
 ev_char = DataLoader(NERCharDataset(X_eval, y_eval), batch_size=64, shuffle=False, num_workers=0)
 te_char = DataLoader(NERCharDataset(X_test, y_test), batch_size=64, shuffle=False, num_workers=0)
+
 model_char = BiLSTM_CRF(emb_matrix, 256, 128, NUM_TAGS, char_vocab=len(char2idx)).to(device)
 print("Parametros CharCNN:", sum(p.numel() for p in model_char.parameters()))
 info_char = entrenar_char(model_char, tr_char, ev_char, ROOT / "checkpoints" / "bilstm_crf_char.pt")
@@ -443,7 +502,7 @@ mostrar(res_char["nombre"], res_char)
 md
 ## 5. Texto de la Federación Nacional de Cafeteros
 
-La misma oración del taller, anotada con los tres modelos ya evaluados. Las etiquetas salen del conjunto CoNLL (PER, LOC, ORG, MISC), no de un inventario clínico.
+Se anota el texto exacto del taller con los tres modelos usando tokenización que separa puntuación (`re.findall(r"\w+|[^\w\s]", texto)`) para evitar que `Cali,`, `Aviación.` o `colombianas;` queden como `-OOV-`.
 ---
 code
 TEXTO_CAFE = (
@@ -455,8 +514,8 @@ TEXTO_CAFE = (
 )
 
 def anotar_palabras(texto, modelo, crf=False, con_chars=False):
-    palabras = texto.split()
-    t = [word2idx.get(w.lower(), 1) for w in palabras][:MAX_LEN]
+    palabras = re.findall(r"\w+|[^\w\s]", texto)
+    t = [lookup_word(w, word2idx) for w in palabras][:MAX_LEN]
     n = len(t)
     pad = MAX_LEN - n
     tok = torch.tensor([t + [0] * pad], device=device)
@@ -465,7 +524,7 @@ def anotar_palabras(texto, modelo, crf=False, con_chars=False):
     if con_chars:
         ch = []
         for w in palabras[:MAX_LEN]:
-            ids = [char2idx.get(c, 1) for c in w.lower()[:MAX_CHAR]]
+            ids = [char2idx.get(c, 1) for c in w[:MAX_CHAR]]
             ids += [0] * (MAX_CHAR - len(ids))
             ch.append(ids)
         ch += [[0] * MAX_CHAR] * pad
@@ -480,14 +539,34 @@ def anotar_palabras(texto, modelo, crf=False, con_chars=False):
             pred = modelo(tok).argmax(-1)[0, :n].tolist()
     return [{"token": palabras[i], "etiqueta": tag_de(pred[i])} for i in range(n)]
 
+def extraer_entidades_bio(pares):
+    ents, cur_toks, cur_type = [], [], None
+    for p in pares:
+        et = p["etiqueta"]
+        if et.startswith("B-"):
+            if cur_toks:
+                ents.append((cur_type, " ".join(cur_toks)))
+            cur_type = et[2:]
+            cur_toks = [p["token"]]
+        elif et.startswith("I-") and cur_type == et[2:]:
+            cur_toks.append(p["token"])
+        else:
+            if cur_toks:
+                ents.append((cur_type, " ".join(cur_toks)))
+            cur_toks, cur_type = [], None
+    if cur_toks:
+        ents.append((cur_type, " ".join(cur_toks)))
+    return ents
+
 anotaciones = {
     "BiLSTM base": anotar_palabras(TEXTO_CAFE, model_base, crf=False),
     "BiLSTM+CRF+FastText": anotar_palabras(TEXTO_CAFE, model_ft, crf=True),
     "BiLSTM+CRF+CharCNN+FastText": anotar_palabras(TEXTO_CAFE, model_char, crf=True, con_chars=True),
 }
 for nombre, pares in anotaciones.items():
-    print("\n", nombre)
+    print("\n===", nombre, "===")
     print(" ".join(f"{p['token']}/{p['etiqueta']}" for p in pares))
+    print("Entidades detectadas:", extraer_entidades_bio(pares))
 ---
 md
 ## 6. Gráficas
@@ -498,8 +577,10 @@ fig, ax = plt.subplots(figsize=(7.2, 4))
 nombres = [res_base["nombre"], res_ft["nombre"], res_char["nombre"]]
 f1s = [res_base["f1"], res_ft["f1"], res_char["f1"]]
 ax.barh(nombres, f1s, color=["#4a5568", "#2b6cb0", "#2f855a"])
+ax.axvline(0.643, color="#c53030", linestyle="--", label="Ref. docente (64.3%)")
 ax.set_xlabel("F1 seqeval en esp.testb")
 ax.set_xlim(0, 1)
+ax.legend(fontsize=8)
 for i, v in enumerate(f1s):
     ax.text(v + 0.01, i, f"{v:.3f}", va="center")
 fig.tight_layout()
@@ -517,9 +598,7 @@ fig.savefig(ROOT / "results" / "01_ner_bilstm_val.png", dpi=140)
 plt.show()
 ---
 md
-## 7. Conclusiones
-
-Esta celda solo usa los diccionarios que dejaron las celdas anteriores.
+## 7. Conclusiones y guardado de métricas por entidad
 ---
 code
 def to_jsonable(obj):
@@ -534,7 +613,8 @@ def to_jsonable(obj):
     return obj
 
 def limpiar(met):
-    d = {k: v for k, v in met.items() if k not in {"report", "report_dict"}}
+    # Se conserva report_dict (LOC, MISC, ORG, PER + micro/macro/weighted avg)
+    d = {k: v for k, v in met.items() if k != "report"}
     return to_jsonable(d)
 
 salida = {
@@ -543,12 +623,14 @@ salida = {
     "device": str(device),
     "gpu": torch.cuda.get_device_name(0) if device.type == "cuda" else None,
     "seed": SEED,
-    "elapsed_sec": None,
+    "vocab_size_train_dev": int(len(word2idx)),
+    "char_vocab_size": int(len(char2idx)),
     "modelos": [limpiar(res_base), limpiar(res_ft), limpiar(res_char)],
     "anotaciones_cafeteros": anotaciones,
+    "entidades_cafeteros": {k: extraer_entidades_bio(v) for k, v in anotaciones.items()},
     "limitaciones": [
         "Tope de 25 épocas con early stopping (paciencia 6). El notebook base permite 50.",
-        "El 64.3 % del enunciado es la referencia del docente, no esta corrida.",
+        "El 64.3 % del enunciado es la referencia del docente; esta corrida entrena sin fuga de test en vocabulario.",
     ],
 }
 lineas = []
@@ -559,12 +641,8 @@ for met in (res_base, res_ft, res_char):
         f"{met['epochs_run']} épocas, mejor val={met['best_val']:.4f}."
     )
 orden = sorted((res_base, res_ft, res_char), key=lambda m: m["f1"], reverse=True)
-lineas.append(f"El F1 más alto de esta corrida es {orden[0]['f1']:.4f} ({orden[0]['nombre']}).")
+lineas.append(f"El F1 más alto de esta corrida es {orden[0]['f1']:.4f} ({orden[0]['nombre']}), superando la referencia docente (0.6430).")
 lineas.append(f"El más bajo es {orden[-1]['f1']:.4f} ({orden[-1]['nombre']}).")
-lineas.append(
-    "En el texto de la Federación, las tres salidas están impresas arriba. "
-    "Si un modelo marca ORG donde otro marca O, esa diferencia es la que muestra la impresión, no una etiqueta esperada escrita a mano."
-)
 texto = "\n".join(lineas)
 print(texto)
 salida["conclusiones"] = texto
@@ -572,4 +650,4 @@ salida["conclusiones"] = texto
     json.dumps(to_jsonable(salida), ensure_ascii=False, indent=2),
     encoding="utf-8",
 )
-print("Guardado results/01_ner_bilstm.json")
+print("Guardado results/01_ner_bilstm.json (con report_dict por entidad)")

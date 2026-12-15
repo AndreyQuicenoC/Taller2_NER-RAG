@@ -31,20 +31,23 @@ def main() -> int:
                 print("FAIL", name, f"celda {i} código distinto")
                 ok = False
                 break
-        if any(c.outputs for c in base.cells if c.cell_type == "code"):
-            print("WARN", name, "base aún tiene outputs (debería estar limpio)")
+        if not any(c.outputs for c in base.cells if c.cell_type == "code"):
+            print("FAIL", name, "el notebook principal no tiene salidas ejecutadas visibles")
+            ok = False
         errs = []
-        for j, c in enumerate(ex.cells):
-            if c.cell_type != "code":
-                continue
-            for o in c.outputs:
-                if o.output_type == "error":
-                    errs.append((j, o.get("ename"), o.get("evalue", "")[:80]))
+        for label, nb_obj in (("base", base), ("_execute", ex)):
+            for j, c in enumerate(nb_obj.cells):
+                if c.cell_type != "code":
+                    continue
+                for o in c.outputs:
+                    if o.output_type == "error":
+                        errs.append((label, j, o.get("ename"), o.get("evalue", "")[:80]))
         if errs:
-            print("FAIL", name, "errores en _execute:", errs)
+            print("FAIL", name, "errores de ejecución:", errs)
             ok = False
         else:
-            print("OK", name, "pareja consistente, _execute sin tracebacks")
+            n_out_base = sum(len(c.outputs) for c in base.cells if c.cell_type == "code")
+            print("OK", name, f"pareja consistente con {n_out_base} salidas visibles y sin tracebacks")
     return 0 if ok else 1
 
 

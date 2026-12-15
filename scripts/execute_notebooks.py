@@ -29,12 +29,28 @@ def strip_widget_outputs(nb) -> None:
     nb.metadata.pop("widgets", None)
 
 
-def run_one(src: Path, timeout: int) -> Path:
+def _resolver_kernel() -> str:
+    try:
+        from jupyter_client.kernelspec import KernelSpecManager
+        specs = KernelSpecManager().find_kernel_specs()
+        if "taller2" in specs:
+            return "taller2"
+        if "python3" in specs:
+            return "python3"
+        if specs:
+            return next(iter(specs.keys()))
+    except Exception:
+        pass
+    return "python3"
+
+
+def run_one(src: Path, timeout: int, kernel_name: str | None = None) -> Path:
     nb = nbformat.read(src, as_version=4)
+    kname = kernel_name or _resolver_kernel()
     client = NotebookClient(
         nb,
         timeout=timeout,
-        kernel_name="taller2",
+        kernel_name=kname,
         resources={"metadata": {"path": str(ROOT)}},
         allow_errors=False,
     )
@@ -48,6 +64,8 @@ def run_one(src: Path, timeout: int) -> Path:
     strip_widget_outputs(nb)
     dest = NB / src.name.replace(".ipynb", "_execute.ipynb")
     nbformat.write(nb, dest)
+    # Conservar también las salidas ejecutadas en el notebook principal
+    nbformat.write(nb, src)
     return dest
 
 

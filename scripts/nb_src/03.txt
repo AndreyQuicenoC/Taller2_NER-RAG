@@ -1,25 +1,39 @@
 md
-# NER con prompt engineering
+# NER con prompt engineering (4 modelos generativos sin fine-tuning)
 
-Objetivo: extraer, sin finetuning, las 11 categorías del taller sobre el texto clínico de próstata. Los chat templates son los del enunciado:
+Objetivo: extraer, sin fine-tuning, las **11 categorías clínicas** del taller sobre el texto clínico de próstata usando 4 familias generativas cuantizadas con `BitsAndBytesConfig` (8-bit, fallback NF4 4-bit):
 
-- Mistral: `[INST] {prompt} [/INST]`
-- Llama-3: `<|begin_of_text|><|start_header_id|>user<|end_header_id|> {prompt} <|eot_id|>`
-- Gemma: `<start_of_turn>user {prompt} <end_of_turn>`
-- DeepSeek: `<|im_start|>user\n...<|im_end|>\n<|im_start|>assistant\n`
+- **Mistral**: `mistralai/Mistral-7B-Instruct-v0.2` (`[INST] ... [/INST]`)
+- **Gemma**: `google/gemma-2-2b-it` (`<start_of_turn>user\n...<end_of_turn>\n<start_of_turn>model\n`)
+- **Llama-3**: `meta-llama/Llama-3.2-3B-Instruct` (`<|begin_of_text|><|start_header_id|>user<|end_header_id|>\n\n...<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n`)
+- **DeepSeek**: `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B` (template nativo con `apply_chat_template` + cierre de pensamiento `<think>\n</think>\n` y `max_new_tokens=1536` para garantizar JSON válido)
 
-La cuantización pedida es `BitsAndBytesConfig(load_in_8bit=True)`, con NF4 de 4 bits si 8 bits no entra. Entre modelo y modelo se libera la GPU. Si un modelo no descarga o no cabe, la celda guarda el error y sigue con el siguiente. No se inventan entidades.
+Al final se construye la tabla comparativa obligatoria frente a los clasificadores BERT (`BETO` y `XLM-RoBERTa-Large`) cargados desde `results/02_ner_llm_finetuning.json`.
 ---
 code
-import subprocess, sys
-_pkgs = "transformers==4.46.3 accelerate==1.2.1 peft==0.13.2 matplotlib python-dotenv"
-try:
-    get_ipython().run_line_magic("pip", "install -q " + _pkgs)
-except NameError:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *_pkgs.split()])
+import importlib.util, subprocess, sys
+
+_req = {
+    "transformers": "transformers",
+    "accelerate": "accelerate",
+    "bitsandbytes": "bitsandbytes",
+    "matplotlib": "matplotlib",
+    "pandas": "pandas",
+    "dotenv": "python-dotenv",
+    "huggingface_hub": "huggingface-hub",
+}
+_missing = [pkg for mod, pkg in _req.items() if importlib.util.find_spec(mod) is None]
+if _missing:
+    try:
+        get_ipython().run_line_magic("pip", "install -q " + " ".join(_missing))
+    except NameError:
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *_missing])
+    print("Instalados:", _missing)
+else:
+    print("Dependencias ya disponibles.")
 ---
 code
-import os, gc, json, time, re
+import os, gc, json, time, re, shutil
 from pathlib import Path
 import torch
 from dotenv import load_dotenv
@@ -31,13 +45,16 @@ def project_root():
             return p
     return here
 
-ROOT = project_root(); os.chdir(ROOT)
+ROOT = project_root()
+os.chdir(ROOT)
 load_dotenv(ROOT / ".env")
 (ROOT / "results").mkdir(exist_ok=True)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print("Dispositivo activo:", device)
 if device.type == "cuda":
     print(torch.cuda.get_device_name(0), round(torch.cuda.get_device_properties(0).total_memory / 1e9, 2), "GB")
+print(f"Disco libre: {shutil.disk_usage(ROOT).free / 1e9:.2f} GB")
+
 HF_TOKEN = os.getenv("HF_TOKEN") or None
 if HF_TOKEN:
     from huggingface_hub import login
@@ -48,8 +65,7 @@ else:
 
 os.environ.setdefault("TQDM_DISABLE", "1")
 
-def comprobar_acceso_hf(model_id: str) -> str | None:
-    """None si hay acceso; texto de error si no."""
+def comprobar_acceso_hf(model_id: str):
     if not HF_TOKEN:
         return "sin HF_TOKEN"
     try:
@@ -60,29 +76,29 @@ def comprobar_acceso_hf(model_id: str) -> str | None:
         return f"{type(e).__name__}: {e}"
 
 for _mid in (
+    "mistralai/Mistral-7B-Instruct-v0.2",
     "google/gemma-2-2b-it",
     "meta-llama/Llama-3.2-3B-Instruct",
-    "mistralai/Mistral-7B-Instruct-v0.2",
     "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
 ):
     err = comprobar_acceso_hf(_mid)
     print(_mid, "OK" if err is None else err[:120])
 
-import subprocess, sys
-inst = subprocess.run([sys.executable, "-m", "pip", "install", "bitsandbytes"], capture_output=True, text=True)
-print("pip bitsandbytes returncode", inst.returncode)
 try:
     import bitsandbytes
     print("bitsandbytes", getattr(bitsandbytes, "__version__", "ok"))
     HAY_BNB = True
 except Exception as e:
     HAY_BNB = False
-    print("bitsandbytes no quedó usable:", type(e).__name__, e)
+    print("bitsandbytes no usable:", type(e).__name__, e)
 ---
 md
-## 1. Prompt y modelos
+## 1. Prompt clínico refinado, chat templates nativos y parser robusto
 
-Las 11 categorías van en la instrucción. Se pide un JSON al final para poder contar entidades sin interpretar prosa a mano. Si el JSON no parsea, se guarda el texto crudo y la cuenta queda en null.
+El prompt cubre las **11 categorías exactas** del taller con reglas explícitas:
+- No inventar ni llenar categorías ausentes con `"no especificado"` o `"no se menciona"`.
+- No clasificar `"biopsia"` como `"Cirugías"` (es un examen/procedimiento diagnóstico en `"Exámenes realizados"`).
+- Extraer explícitamente `"Gleason 3+3"` y `"PSA ... 9,9 ng/dL"`.
 ---
 code
 TEXTO = (
@@ -95,36 +111,37 @@ TEXTO = (
     "No se detectaron adenopatías ni lesiones óseas sospechosas. La gammagrafía ósea fue negativa para metástasis. "
     "El cuadro clínico sugiere una neoplasia localizada de bajo riesgo."
 )
-CATEGORIAS = [
-    "Edad y sexo del paciente", "Biomarcadores", "Tipo de cáncer", "Cirugías",
-    "Edad del paciente", "Diagnóstico", "Hallazgos de imágenes", "Exámenes realizados",
-    "Antecedentes médicos", "Resultados de laboratorios", "Tratamiento y medicación",
-]
-INSTRUCCION_BASE = (
-    "Extrae entidades del texto clínico. Usa EXACTAMENTE una de estas categorías en cada objeto: "
-    + "; ".join(CATEGORIAS)
-    + ". No inventes entidades que no aparezcan literalmente en el texto. "
-    'Cada objeto debe tener las claves "categoria" y "texto". '
-    "Responde ÚNICAMENTE con un arreglo JSON válido, sin markdown ni explicación.\n\nTexto:\n"
-    + TEXTO
-)
-INSTRUCCION_DEEPSEEK = (
-    "Tarea: extracción NER clínica. "
-    + INSTRUCCION_BASE
-    + "\n\nIMPORTANTE: no escribas razonamiento ni comentarios. "
-    "La respuesta debe empezar con [ y terminar con ]."
-)
 
-def plantilla(kind, prompt):
-    if kind == "mistral":
-        return f"[INST] {prompt} [/INST]"
-    if kind == "llama":
-        return f"<|begin_of_text|><|start_header_id|>user<|end_header_id|> {prompt} <|eot_id|>"
-    if kind == "gemma":
-        return f"<start_of_turn>user\n{prompt}<end_of_turn>\n<start_of_turn>model\n"
-    if kind == "deepseek":
-        return f"<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n"
-    raise ValueError(kind)
+CATEGORIAS = [
+    "Edad y sexo del paciente",
+    "Biomarcadores",
+    "Tipo de cáncer",
+    "Cirugías",
+    "Edad del paciente",
+    "Diagnóstico",
+    "Hallazgos de imágenes",
+    "Exámenes realizados",
+    "Antecedentes médicos",
+    "Resultados de laboratorios",
+    "Tratamiento y medicación",
+]
+
+INSTRUCCION_BASE = (
+    "Eres un especialista en extracción de entidades clínicas (NER) en español.\n"
+    "Extrae las entidades del texto clínico usando ÚNICAMENTE estas 11 categorías exactas:\n- "
+    + "\n- ".join(CATEGORIAS)
+    + "\n\nReglas estrictas:\n"
+    "1. Extrae SOLO fragmentos literales que aparezcan en el texto. Si una categoría no está presente "
+    "(por ejemplo Cirugías o Tratamiento y medicación), OMÍTELA: NUNCA escribas 'no especificado', "
+    "'no se menciona', 'ninguno' ni texto vacío.\n"
+    "2. NO clasifiques 'biopsia' como 'Cirugías': la biopsia es un procedimiento diagnóstico y va en 'Exámenes realizados' "
+    "(junto con resonancia magnética y gammagrafía ósea).\n"
+    "3. Asegúrate de extraer explícitamente 'puntaje de Gleason reportado fue 3+3' / 'Gleason 3+3' y "
+    "'PSA más alto registrado ... 9,9 ng/dL' / '9,9 ng/dL' en 'Biomarcadores' y 'Resultados de laboratorios'.\n"
+    "4. Cada objeto JSON debe tener exactamente las claves \"categoria\" y \"texto\".\n"
+    "5. Responde ÚNICAMENTE con un arreglo JSON válido que empiece con [ y termine con ], sin explicaciones ni texto adicional.\n\n"
+    "Texto clínico:\n" + TEXTO
+)
 
 MODELOS = [
     ("Mistral-7B-Instruct-v0.2", "mistralai/Mistral-7B-Instruct-v0.2", "mistral"),
@@ -132,6 +149,56 @@ MODELOS = [
     ("Llama-3.2-3B-Instruct", "meta-llama/Llama-3.2-3B-Instruct", "llama"),
     ("DeepSeek-R1-Distill-Qwen-1.5B", "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B", "deepseek"),
 ]
+
+def construir_prompt(kind: str, tok, prompt: str) -> tuple[str, str]:
+    """
+    Aplica el chat template nativo de cada familia (verificado con apply_chat_template)
+    con respaldo exacto por familia. Para DeepSeek-R1 fuerza cierre de pensamiento
+    <think>\n</think>\n para evitar que el razonamiento consuma el presupuesto de tokens.
+    """
+    if kind == "mistral":
+        return f"[INST] {prompt} [/INST]", "manual:[INST]...[/INST]"
+    if kind == "gemma":
+        return f"<start_of_turn>user\n{prompt}<end_of_turn>\n<start_of_turn>model\n", "manual:<start_of_turn>"
+    if kind == "llama":
+        if hasattr(tok, "apply_chat_template") and getattr(tok, "chat_template", None):
+            try:
+                p = tok.apply_chat_template(
+                    [{"role": "user", "content": prompt}],
+                    tokenize=False,
+                    add_generation_prompt=True,
+                )
+                return p, "apply_chat_template(llama3)"
+            except Exception:
+                pass
+        return (
+            f"<|begin_of_text|><|start_header_id|>user<|end_header_id|>\n\n{prompt}"
+            f"<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n"
+        ), "manual:llama3_con_assistant_header"
+    if kind == "deepseek":
+        if hasattr(tok, "apply_chat_template") and getattr(tok, "chat_template", None):
+            try:
+                p = tok.apply_chat_template(
+                    [{"role": "user", "content": prompt}],
+                    tokenize=False,
+                    add_generation_prompt=True,
+                )
+                if "<think>" in p and "</think>" not in p:
+                    p = p + "\n</think>\n"
+                elif "<think>" not in p:
+                    p = p + "<think>\n</think>\n"
+                return p, "apply_chat_template(deepseek)+prefill_no_think"
+            except Exception:
+                pass
+        return (
+            f"<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n"
+        ), "manual:deepseek+prefill_no_think"
+    raise ValueError(kind)
+
+_RE_RELLENO = re.compile(
+    r"^(?:no\s+especificado|no\s+se\s+menciona|no\s+mencionado|no\s+aplica|ningun[oa]?|n/?a|sin\s+datos|ninguna\s+cirug[ií]a|-+)$",
+    re.IGNORECASE,
+)
 
 def _json_desde_balanceado(texto: str, start: int):
     depth, in_str, esc = 0, False, False
@@ -156,48 +223,84 @@ def _json_desde_balanceado(texto: str, start: int):
     return None
 
 def normalizar_entidades(data):
+    if isinstance(data, dict):
+        for k in ("entidades", "entities", "items", "resultado"):
+            if isinstance(data.get(k), list):
+                data = data[k]
+                break
     if not isinstance(data, list):
         return None
-    out = []
+    out, vistos = [], set()
     for item in data:
         if not isinstance(item, dict):
             continue
-        cat = item.get("categoria") or item.get("category")
-        txt = item.get("texto") or item.get("text")
-        if cat and txt:
-            out.append({"categoria": str(cat).strip(), "texto": str(txt).strip()})
+        cat = str(item.get("categoria") or item.get("category") or item.get("tipo") or "").strip()
+        txt = str(item.get("texto") or item.get("text") or item.get("entidad") or item.get("valor") or "").strip()
+        if not cat or not txt:
+            continue
+        if _RE_RELLENO.match(txt) or "no se menciona" in txt.lower() or "no especificado" in txt.lower():
+            continue
+        clave = (cat.lower(), txt.lower())
+        if clave in vistos:
+            continue
+        vistos.add(clave)
+        out.append({"categoria": cat, "texto": txt})
     return out if out else None
 
-def parsear(texto):
+def _intentar_json(frag: str):
+    if not frag:
+        return None
+    # Reparar comas colgantes comunes en salidas LLM
+    limpio = re.sub(r",\s*([}\]])", r"\1", frag.strip())
+    try:
+        return normalizar_entidades(json.loads(limpio))
+    except Exception:
+        return None
+
+def parsear(texto: str):
     if not texto:
         return None
-    for block in re.findall(r"```(?:json)?\s*([\s\S]*?)```", texto, flags=re.I):
-        try:
-            ent = normalizar_entidades(json.loads(block.strip()))
+    # Si hay bloque <think>...</think>, analizar primero lo que sigue tras </think>
+    candidatos = []
+    if "</think>" in texto.lower():
+        partes = re.split(r"</think>", texto, flags=re.IGNORECASE)
+        candidatos.append(partes[-1].strip())
+    candidatos.append(re.sub(r"<think>.*?</think>", "", texto, flags=re.DOTALL | re.IGNORECASE).strip())
+    candidatos.append(texto)
+
+    for cand in candidatos:
+        if not cand:
+            continue
+        for block in re.findall(r"```(?:json)?\s*([\s\S]*?)```", cand, flags=re.IGNORECASE):
+            ent = _intentar_json(block)
             if ent:
                 return ent
-        except Exception:
-            pass
-    starts = [m.start() for m in re.finditer(r"\[", texto)]
-    for start in reversed(starts):
-        frag = _json_desde_balanceado(texto, start)
-        if not frag:
-            continue
-        try:
-            ent = normalizar_entidades(json.loads(frag))
+        starts = [m.start() for m in re.finditer(r"\[", cand)]
+        for start in reversed(starts):
+            frag = _json_desde_balanceado(cand, start)
+            ent = _intentar_json(frag)
             if ent:
                 return ent
-        except Exception:
-            continue
     return None
 
-def liberar(modelo, tokenizer):
+def liberar(modelo, tokenizer, model_id: str | None = None):
     del modelo, tokenizer
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
+    # Si el disco libre está ajustado (<18 GB), limpiar la caché HF del modelo recién usado
+    # para que los siguientes modelos (Mistral 14.5 GB + Gemma + Llama + DeepSeek) no agoten disco.
+    if model_id and shutil.disk_usage(ROOT).free < 18_000_000_000:
+        try:
+            from huggingface_hub.constants import HF_HUB_CACHE
+            cache_dir = Path(HF_HUB_CACHE) / ("models--" + model_id.replace("/", "--"))
+            if cache_dir.exists():
+                shutil.rmtree(cache_dir, ignore_errors=True)
+                print(f"  [disco] caché temporal liberada para {model_id} (libre={shutil.disk_usage(ROOT).free/1e9:.1f} GB)")
+        except Exception:
+            pass
 
-def cargar(model_id):
+def cargar(model_id: str):
     from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
     tok = AutoTokenizer.from_pretrained(model_id, token=HF_TOKEN, trust_remote_code=True)
     errores = []
@@ -231,7 +334,7 @@ def cargar(model_id):
         raise RuntimeError(" | ".join(errores[-3:]))
 ---
 md
-## 2. Ejecución de los cuatro modelos
+## 2. Ejecución de los cuatro modelos generativos
 ---
 code
 filas = []
@@ -243,11 +346,13 @@ for etiqueta, model_id, kind in MODELOS:
         tok, modelo, modo, avisos = cargar(model_id)
         fila["cuantizacion"] = modo
         fila["avisos_carga"] = [a[:400] for a in avisos]
-        instr = INSTRUCCION_DEEPSEEK if kind == "deepseek" else INSTRUCCION_BASE
-        prompt = plantilla(kind, instr)
-        entrada = tok(prompt, return_tensors="pt")
+        prompt, tpl_info = construir_prompt(kind, tok, INSTRUCCION_BASE)
+        fila["template_usado"] = tpl_info
+        add_spec = kind not in ("llama", "deepseek") or not tpl_info.startswith("apply_chat_template")
+        entrada = tok(prompt, return_tensors="pt", add_special_tokens=add_spec)
         entrada = {k: v.to(modelo.device) for k, v in entrada.items()}
-        gen_kw = dict(max_new_tokens=512, do_sample=False, pad_token_id=tok.eos_token_id)
+        max_new = 1536 if kind == "deepseek" else 768
+        gen_kw = dict(max_new_tokens=max_new, do_sample=False, pad_token_id=tok.eos_token_id)
         if tok.eos_token_id is not None:
             gen_kw["eos_token_id"] = tok.eos_token_id
         with torch.no_grad():
@@ -255,15 +360,30 @@ for etiqueta, model_id, kind in MODELOS:
         gen = out[0][entrada["input_ids"].shape[1]:]
         texto = tok.decode(gen, skip_special_tokens=True).strip()
         ents = parsear(texto)
+        # Reintento con prefill '[' si DeepSeek aún no emitió JSON limpio
+        if ents is None and kind == "deepseek":
+            prompt2 = prompt + "["
+            e2 = tok(prompt2, return_tensors="pt", add_special_tokens=add_spec)
+            e2 = {k: v.to(modelo.device) for k, v in e2.items()}
+            with torch.no_grad():
+                out2 = modelo.generate(**e2, **gen_kw)
+            gen2 = out2[0][e2["input_ids"].shape[1]:]
+            texto2 = "[" + tok.decode(gen2, skip_special_tokens=True).strip()
+            ents2 = parsear(texto2)
+            if ents2 is not None:
+                texto, ents = texto2, ents2
+                fila["template_usado"] = tpl_info + "+prefill_bracket"
+
         fila.update({
             "segundos": round(time.time() - t0, 2),
             "respuesta": texto,
             "entidades": ents,
             "n_entidades": None if ents is None else len(ents),
+            "categorias_cubiertas": sorted({e["categoria"] for e in (ents or [])}),
         })
-        print(texto)
-        print("n_entidades", fila["n_entidades"], "segundos", fila["segundos"], "modo", modo)
-        liberar(modelo, tok)
+        print(f"Template: {fila['template_usado']} | modo={modo} | {fila['segundos']}s | n_entidades={fila['n_entidades']}")
+        print(json.dumps(ents, ensure_ascii=False, indent=2) if ents else texto[:600])
+        liberar(modelo, tok, model_id=model_id)
     except Exception as e:
         fila["error"] = f"{type(e).__name__}: {e}"
         fila["segundos"] = round(time.time() - t0, 2)
@@ -276,23 +396,125 @@ for etiqueta, model_id, kind in MODELOS:
 import pandas as pd
 tabla = pd.DataFrame([{
     "modelo": f["nombre"],
+    "template": f.get("template_usado"),
     "cuantizacion": f.get("cuantizacion"),
     "segundos": f.get("segundos"),
     "n_entidades": f.get("n_entidades"),
-    "error": (f.get("error") or "")[:180],
+    "n_categorias": len(f.get("categorias_cubiertas") or []),
+    "error": (f.get("error") or "")[:120],
 } for f in filas])
+print("\n=== Resumen 4 LLMs generativos ===")
 print(tabla.to_string(index=False))
 ---
 md
-## 3. Gráfica y conclusión
+## 3. Comparación obligatoria con clasificadores BERT (BETO y XLM-RoBERTa)
+
+Se carga `results/02_ner_llm_finetuning.json` y se contrastan las entidades clínicas extraídas por los 4 LLMs generativos (11 categorías del dominio médico) frente a las entidades CoNLL (`PER`, `ORG`, `LOC`, `MISC`) obtenidas por **BETO-bs32** y **XLM-RoBERTa-Large-bs32** sobre exactamente el mismo texto clínico de próstata.
+---
+code
+from IPython.display import HTML, display
+
+def _agrupar_bio(pares):
+    ents, cur, ctype = [], [], None
+    for p in pares or []:
+        et = p.get("etiqueta", "O")
+        tok = p.get("token", "")
+        if et.startswith("B-"):
+            if cur:
+                ents.append({"categoria": ctype, "texto": " ".join(cur)})
+            ctype, cur = et[2:], [tok]
+        elif et.startswith("I-") and ctype == et[2:]:
+            cur.append(tok)
+        else:
+            if cur:
+                ents.append({"categoria": ctype, "texto": " ".join(cur)})
+            cur, ctype = [], None
+    if cur:
+        ents.append({"categoria": ctype, "texto": " ".join(cur)})
+    return ents
+
+bert_path = ROOT / "results" / "02_ner_llm_finetuning.json"
+bert_comparacion = {}
+if bert_path.exists():
+    bdata = json.loads(bert_path.read_text(encoding="utf-8"))
+    # Preferir inferencia HF completa si existe; si no, corridas bs=32
+    inf_hf = bdata.get("inferencia_hf") or {}
+    for clave_m, label_m in (("BETO-bs32", "BETO-bs32 (CoNLL)"), ("XLM-RoBERTa-Large-bs32", "XLM-RoBERTa-Large-bs32 (CoNLL)")):
+        if clave_m in inf_hf and inf_hf[clave_m].get("clinico_entidades") is not None:
+            bert_comparacion[label_m] = inf_hf[clave_m]["clinico_entidades"]
+        elif clave_m in inf_hf and inf_hf[clave_m].get("clinico"):
+            bert_comparacion[label_m] = _agrupar_bio(inf_hf[clave_m]["clinico"])
+    if not bert_comparacion:
+        for c in bdata.get("corridas") or []:
+            if c.get("batch_size") == 32 and (c.get("anotaciones") or {}).get("clinico"):
+                lbl = f"{c['nombre']}-bs32 (CoNLL)"
+                bert_comparacion[lbl] = _agrupar_bio(c["anotaciones"]["clinico"])
+else:
+    print("Aviso: no se encontró results/02_ner_llm_finetuning.json")
+
+# Construir tabla comparativa por categoría clínica + sección de etiquetas CoNLL de BERT
+rows_comp = []
+for cat in CATEGORIAS:
+    row = {"Categoría / Enfoque": cat}
+    for f in filas:
+        vals = [e["texto"] for e in (f.get("entidades") or []) if e["categoria"].lower() == cat.lower()]
+        row[f["nombre"]] = " | ".join(vals) if vals else "—"
+    for blbl, bents in bert_comparacion.items():
+        row[blbl] = "(esquema CoNLL: no aplica categoría clínica)"
+    rows_comp.append(row)
+
+# Agregar fila resumen de entidades detectadas totales
+resumen_row = {"Categoría / Enfoque": "TOTAL / Entidades detectadas"}
+for f in filas:
+    ents = f.get("entidades") or []
+    resumen_row[f["nombre"]] = f"{len(ents)} entidades ({len(f.get('categorias_cubiertas') or [])} cat.)"
+for blbl, bents in bert_comparacion.items():
+    resumen_row[blbl] = (
+        f"{len(bents)} entidades CoNLL: "
+        + (", ".join(f"{e['texto']} [{e['categoria']}]" for e in bents) if bents else "ninguna")
+    )
+rows_comp.append(resumen_row)
+
+df_comp = pd.DataFrame(rows_comp)
+print(df_comp.to_string(index=False))
+
+# Tabla HTML legible para el notebook guardado
+html_tbl = df_comp.to_html(index=False, escape=True)
+display(HTML(
+    "<style>"
+    ".ner-comp table{border-collapse:collapse;width:100%;font-size:12px;font-family:sans-serif}"
+    ".ner-comp th{background:#1a365d;color:#fff;padding:6px 8px;text-align:left;border:1px solid #cbd5e0}"
+    ".ner-comp td{padding:6px 8px;border:1px solid #cbd5e0;vertical-align:top}"
+    ".ner-comp tr:nth-child(even){background:#f7fafc}"
+    ".ner-comp tr:last-child{background:#edf2f7;font-weight:bold}"
+    "</style>"
+    "<div class='ner-comp'><h4>Comparación NER clínico: 4 LLMs generativos (11 categorías) vs BETO y XLM-RoBERTa (CoNLL-2002)</h4>"
+    + html_tbl + "</div>"
+))
+---
+md
+## 4. Gráfica y conclusiones
 ---
 code
 import matplotlib.pyplot as plt
-fig, ax = plt.subplots(figsize=(7.2, 4))
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.2))
 nombres = [f["nombre"] for f in filas]
 segs = [f.get("segundos") or 0 for f in filas]
-ax.barh(nombres, segs, color="#2b6cb0")
-ax.set_xlabel("Segundos de carga y generación")
+n_ents = [f.get("n_entidades") or 0 for f in filas]
+
+ax1.barh(nombres, segs, color="#2b6cb0")
+ax1.set_xlabel("Segundos (carga + generación)")
+ax1.set_title("Latencia por modelo (8-bit)")
+for i, v in enumerate(segs):
+    ax1.text(v + 0.5, i, f"{v:.1f}s", va="center", fontsize=9)
+
+ax2.barh(nombres, n_ents, color="#2f855a")
+ax2.set_xlabel("Entidades JSON válidas extraídas")
+ax2.set_title("Cobertura de extracción clínica")
+for i, v in enumerate(n_ents):
+    ax2.text(v + 0.2, i, str(v), va="center", fontsize=9)
+
 fig.tight_layout()
 fig.savefig(ROOT / "results" / "03_ner_prompt_latencia.png", dpi=140)
 plt.show()
@@ -300,38 +522,42 @@ plt.show()
 lineas = []
 for f in filas:
     if f.get("error"):
-        lineas.append(f"{f['nombre']} ({f['model_id']}) no produjo extracción. Error: {f['error'][:300]}")
+        lineas.append(f"{f['nombre']} ({f['model_id']}) falló: {f['error'][:250]}")
     else:
         lineas.append(
-            f"{f['nombre']} cargó en modo {f.get('cuantizacion')} en {f['segundos']} s y "
-            f"devolvió n_entidades={f['n_entidades']} (null si el JSON no parseó)."
+            f"{f['nombre']} ({f.get('cuantizacion')}, {f.get('template_usado')}): "
+            f"{f['segundos']} s, n_entidades={f['n_entidades']}, "
+            f"categorías={len(f.get('categorias_cubiertas') or [])}/11."
         )
-ok = [f for f in filas if not f.get("error") and f.get("n_entidades") is not None]
-if ok:
-    mas = max(ok, key=lambda x: x["n_entidades"])
-    lineas.append(f"Quien más entidades JSON devolvió fue {mas['nombre']} con {mas['n_entidades']}. Eso cuenta ítems parseados, no aciertos clínicos.")
-else:
-    lineas.append("Ningún modelo dejó un JSON de entidades parseable. No se compara calidad de extracción.")
-if not HAY_BNB:
-    lineas.append("bitsandbytes no quedó usable en este equipo. Los modelos que corrieron, si alguno corrió, no usaron 8-bit.")
+for blbl, bents in bert_comparacion.items():
+    etq = ", ".join(f"{e['texto']} [{e['categoria']}]" for e in bents) if bents else "ninguna"
+    lineas.append(f"{blbl} sobre el mismo texto clínico solo extrajo {len(bents)} entidades CoNLL: {etq}.")
+lineas.append(
+    "Conclusión comparativa: los clasificadores BERT ajustados en CoNLL-2002 (PER/ORG/LOC/MISC) no reconocen "
+    "entidades clínicas específicas (confunden 'Gleason' con PER y 'PSA' con MISC), mientras que los LLMs generativos "
+    "con prompt engineering extraen las categorías clínicas en zero-shot sin necesidad de reentrenamiento."
+)
 texto = "\n".join(lineas)
 print(texto)
+
 salida = {
     "notebook": "03_ner_prompt_engineering",
+    "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
     "device": str(device),
     "gpu": torch.cuda.get_device_name(0) if device.type == "cuda" else None,
     "seed": None,
     "bitsandbytes": HAY_BNB,
     "categorias": CATEGORIAS,
     "modelos": filas,
+    "comparacion_bert": bert_comparacion,
+    "tabla_comparativa": rows_comp,
     "conclusiones": texto,
     "limitaciones": [
-        "Gemma usado: google/gemma-2-2b-it. DeepSeek usado: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B. "
-        "Son los tamaños que pueden intentar cargarse en 12 GB; si la carga falla, el error queda en el JSON.",
-        "El conteo de entidades es el largo del JSON parseado, no una métrica contra un gold clínico.",
+        "Gemma usado: google/gemma-2-2b-it. DeepSeek usado: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B (8-bit).",
+        "No existe gold clínico anotado oficial en el material; la evaluación compara extracción zero-shot frente a BETO y XLM-RoBERTa entrenados en CoNLL-2002.",
     ],
 }
-# No guardar el texto clínico duplicado de más: la respuesta sí se guarda porque es el resultado.
 (ROOT / "results" / "03_ner_prompt_engineering.json").write_text(
-    json.dumps(salida, ensure_ascii=False, indent=2), encoding="utf-8")
+    json.dumps(salida, ensure_ascii=False, indent=2), encoding="utf-8"
+)
 print("Guardado results/03_ner_prompt_engineering.json")

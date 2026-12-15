@@ -1,202 +1,331 @@
 {
   "notebook": "01_ner_bilstm",
-  "timestamp": "2026-12-06T21:00:28",
+  "timestamp": "2026-12-14T21:40:55",
   "device": "cuda",
   "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
   "seed": 42,
-  "elapsed_sec": null,
+  "vocab_size_train_dev": 35604,
+  "char_vocab_size": 93,
   "modelos": [
     {
-      "precision": 0.6224288531980839,
-      "recall": 0.6206799662826636,
-      "f1": 0.6215531795160383,
-      "n_test": 1517,
-      "best_val": 0.23259309952457746,
-      "epochs_run": 9,
-      "history": [
-        {
-          "epoch": 1,
-          "train": 0.4272905495159954,
-          "val": 0.3062095572551092,
-          "sec": 8.36
+      "precision": 0.6112759643916914,
+      "recall": 0.6366957010396179,
+      "f1": 0.6237269474263695,
+      "report_dict": {
+        "LOC": {
+          "precision": 0.8036984352773826,
+          "recall": 0.5212177121771218,
+          "f1-score": 0.6323447118074986,
+          "support": 1084
         },
-        {
-          "epoch": 2,
-          "train": 0.18382367070849615,
-          "val": 0.24664548536141714,
-          "sec": 5.4
+        "MISC": {
+          "precision": 0.2626865671641791,
+          "recall": 0.25882352941176473,
+          "f1-score": 0.2607407407407407,
+          "support": 340
         },
-        {
-          "epoch": 3,
-          "train": 0.11763572613246569,
-          "val": 0.23259309952457746,
-          "sec": 5.44
+        "ORG": {
+          "precision": 0.671864406779661,
+          "recall": 0.7078571428571429,
+          "f1-score": 0.689391304347826,
+          "support": 1400
         },
-        {
-          "epoch": 4,
-          "train": 0.07884379780588259,
-          "val": 0.25184950828552244,
-          "sec": 5.55
+        "PER": {
+          "precision": 0.5209380234505863,
+          "recall": 0.8462585034013606,
+          "f1-score": 0.6448937273198548,
+          "support": 735
         },
-        {
-          "epoch": 5,
-          "train": 0.05833773360452579,
-          "val": 0.26287758648395537,
-          "sec": 5.65
+        "micro avg": {
+          "precision": 0.6112759643916914,
+          "recall": 0.6366957010396179,
+          "f1-score": 0.6237269474263695,
+          "support": 3559
         },
-        {
-          "epoch": 6,
-          "train": 0.04289106932248323,
-          "val": 0.30505705773830416,
-          "sec": 6.47
+        "macro avg": {
+          "precision": 0.5647968581679523,
+          "recall": 0.5835392219618474,
+          "f1-score": 0.5568426210539801,
+          "support": 3559
         },
-        {
-          "epoch": 7,
-          "train": 0.03289184133515103,
-          "val": 0.30485205898682277,
-          "sec": 6.77
-        },
-        {
-          "epoch": 8,
-          "train": 0.026459977834108677,
-          "val": 0.34659061282873155,
-          "sec": 6.64
-        },
-        {
-          "epoch": 9,
-          "train": 0.023305715417190818,
-          "val": 0.34302657196919123,
-          "sec": 5.86
+        "weighted avg": {
+          "precision": 0.6417595261040208,
+          "recall": 0.6366957010396179,
+          "f1-score": 0.6218764358297921,
+          "support": 3559
         }
-      ],
-      "checkpoint": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\checkpoints\\bilstm_base.pt",
-      "nombre": "BiLSTM base"
-    },
-    {
-      "precision": 0.6947682298725942,
-      "recall": 0.7201461084574319,
-      "f1": 0.7072295805739514,
+      },
       "n_test": 1517,
-      "best_val": 4.772546549638112,
+      "best_val": 0.2187587132056554,
       "epochs_run": 8,
       "history": [
         {
           "epoch": 1,
-          "train": 10.00686154110741,
-          "val": 5.914889240264893,
-          "sec": 50.94
+          "train": 0.4133169678900078,
+          "val": 0.25748140712579093,
+          "sec": 23.03
         },
         {
           "epoch": 2,
-          "train": 3.576991518945184,
-          "val": 4.772546549638112,
-          "sec": 36.56
+          "train": 0.13589597012819224,
+          "val": 0.2187587132056554,
+          "sec": 5.6
         },
         {
           "epoch": 3,
-          "train": 1.9701294405314758,
-          "val": 5.5149107893308,
-          "sec": 40.81
+          "train": 0.07194532997166837,
+          "val": 0.23674980799357095,
+          "sec": 5.66
         },
         {
           "epoch": 4,
-          "train": 1.1776186846594774,
-          "val": 6.136106272538503,
-          "sec": 38.86
+          "train": 0.04439423746564461,
+          "val": 0.24604671398798625,
+          "sec": 5.55
         },
         {
           "epoch": 5,
-          "train": 0.754173049717459,
-          "val": 6.8832932392756145,
-          "sec": 31.14
+          "train": 0.03028026490493585,
+          "val": 0.24433883726596833,
+          "sec": 5.68
         },
         {
           "epoch": 6,
-          "train": 0.5336562193759525,
-          "val": 7.600124951203664,
-          "sec": 35.44
+          "train": 0.02210446174846578,
+          "val": 0.2726378654440244,
+          "sec": 5.52
         },
         {
           "epoch": 7,
-          "train": 0.388499639416469,
-          "val": 8.109699145952861,
-          "sec": 35.12
+          "train": 0.017030964893438208,
+          "val": 0.2764430418610573,
+          "sec": 5.76
         },
         {
           "epoch": 8,
-          "train": 0.2936436950250436,
-          "val": 8.507348485787709,
-          "sec": 35.36
+          "train": 0.01470786411109032,
+          "val": 0.3108524749676386,
+          "sec": 5.68
         }
       ],
-      "checkpoint": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\checkpoints\\bilstm_crf_ft.pt",
-      "nombre": "BiLSTM+CRF+FastText",
-      "fasttext_encontradas": 67450
+      "checkpoint": "C:\\Users\\ivana\\OneDrive\\Documentos\\8 Semestre\\pln\\Taller2_NER-RAG\\checkpoints\\bilstm_base.pt",
+      "nombre": "BiLSTM base"
     },
     {
-      "precision": 0.7294629898403483,
-      "recall": 0.7060972183197527,
-      "f1": 0.7175899486007996,
+      "precision": 0.7655394524959742,
+      "recall": 0.6678842371452656,
+      "f1": 0.7133853541416566,
+      "report_dict": {
+        "LOC": {
+          "precision": 0.8026315789473685,
+          "recall": 0.6752767527675276,
+          "f1-score": 0.7334669338677354,
+          "support": 1084
+        },
+        "MISC": {
+          "precision": 0.5405405405405406,
+          "recall": 0.4117647058823529,
+          "f1-score": 0.46744574290484137,
+          "support": 340
+        },
+        "ORG": {
+          "precision": 0.7668393782383419,
+          "recall": 0.74,
+          "f1-score": 0.7531806615776082,
+          "support": 1400
+        },
+        "PER": {
+          "precision": 0.8044596912521441,
+          "recall": 0.638095238095238,
+          "f1-score": 0.7116843702579666,
+          "support": 735
+        },
+        "micro avg": {
+          "precision": 0.7655394524959742,
+          "recall": 0.6678842371452656,
+          "f1-score": 0.7133853541416566,
+          "support": 3559
+        },
+        "macro avg": {
+          "precision": 0.7286177972445987,
+          "recall": 0.6162841741862797,
+          "f1-score": 0.6664444271520379,
+          "support": 3559
+        },
+        "weighted avg": {
+          "precision": 0.7638913790297094,
+          "recall": 0.6678842371452656,
+          "f1-score": 0.7113095384233009,
+          "support": 3559
+        }
+      },
       "n_test": 1517,
-      "best_val": 5.170922386646271,
+      "best_val": 3.4879339893658954,
+      "epochs_run": 8,
+      "history": [
+        {
+          "epoch": 1,
+          "train": 7.005888176328353,
+          "val": 3.672931142648061,
+          "sec": 29.03
+        },
+        {
+          "epoch": 2,
+          "train": 2.22657854616187,
+          "val": 3.4879339893658954,
+          "sec": 27.64
+        },
+        {
+          "epoch": 3,
+          "train": 1.2591797033794054,
+          "val": 3.722436873118083,
+          "sec": 27.44
+        },
+        {
+          "epoch": 4,
+          "train": 0.7508289381747938,
+          "val": 3.807915405432383,
+          "sec": 28.47
+        },
+        {
+          "epoch": 5,
+          "train": 0.5029738697273131,
+          "val": 4.29218096335729,
+          "sec": 28.16
+        },
+        {
+          "epoch": 6,
+          "train": 0.3695507330148132,
+          "val": 4.295631798108419,
+          "sec": 27.72
+        },
+        {
+          "epoch": 7,
+          "train": 0.30225586572676216,
+          "val": 4.7709317088127134,
+          "sec": 28.93
+        },
+        {
+          "epoch": 8,
+          "train": 0.22900116489133762,
+          "val": 4.722706631819407,
+          "sec": 28.28
+        }
+      ],
+      "checkpoint": "C:\\Users\\ivana\\OneDrive\\Documentos\\8 Semestre\\pln\\Taller2_NER-RAG\\checkpoints\\bilstm_crf_ft.pt",
+      "nombre": "BiLSTM+CRF+FastText",
+      "fasttext_encontradas": 33169,
+      "fasttext_exactas": 31523,
+      "vocab_size": 35604
+    },
+    {
+      "precision": 0.7681244496624596,
+      "recall": 0.7353189098061254,
+      "f1": 0.7513637668676428,
+      "report_dict": {
+        "LOC": {
+          "precision": 0.8178178178178178,
+          "recall": 0.753690036900369,
+          "f1-score": 0.784445511281805,
+          "support": 1084
+        },
+        "MISC": {
+          "precision": 0.46568627450980393,
+          "recall": 0.5588235294117647,
+          "f1-score": 0.5080213903743316,
+          "support": 340
+        },
+        "ORG": {
+          "precision": 0.8106001558846454,
+          "recall": 0.7428571428571429,
+          "f1-score": 0.7752515840477078,
+          "support": 1400
+        },
+        "PER": {
+          "precision": 0.7949790794979079,
+          "recall": 0.7755102040816326,
+          "f1-score": 0.7851239669421488,
+          "support": 735
+        },
+        "micro avg": {
+          "precision": 0.7681244496624596,
+          "recall": 0.7353189098061254,
+          "f1-score": 0.7513637668676428,
+          "support": 3559
+        },
+        "macro avg": {
+          "precision": 0.7222708319275438,
+          "recall": 0.7077202283127273,
+          "f1-score": 0.7132106131614984,
+          "support": 3559
+        },
+        "weighted avg": {
+          "precision": 0.7766219976165535,
+          "recall": 0.7353189098061254,
+          "f1-score": 0.7545615454695193,
+          "support": 3559
+        }
+      },
+      "n_test": 1517,
+      "best_val": 3.3003012677033743,
       "epochs_run": 9,
       "history": [
         {
           "epoch": 1,
-          "train": 10.492218453465528,
-          "val": 6.319441548983256,
-          "sec": 38.55
+          "train": 8.517363885886796,
+          "val": 4.10955673456192,
+          "sec": 33.22
         },
         {
           "epoch": 2,
-          "train": 3.8578181976580437,
-          "val": 5.241790052254995,
-          "sec": 37.81
+          "train": 2.203864907831636,
+          "val": 3.4979543248812357,
+          "sec": 32.2
         },
         {
           "epoch": 3,
-          "train": 2.2726127710051207,
-          "val": 5.170922386646271,
-          "sec": 38.21
+          "train": 1.2406814662554793,
+          "val": 3.3003012677033743,
+          "sec": 32.02
         },
         {
           "epoch": 4,
-          "train": 1.402257270030393,
-          "val": 5.3676875332991285,
-          "sec": 38.86
+          "train": 0.7500081838087271,
+          "val": 3.56643431186676,
+          "sec": 32.05
         },
         {
           "epoch": 5,
-          "train": 0.9213257725457199,
-          "val": 6.345063217480978,
-          "sec": 36.43
+          "train": 0.5176287103188402,
+          "val": 3.841189469893773,
+          "sec": 31.58
         },
         {
           "epoch": 6,
-          "train": 0.6112638970140283,
-          "val": 8.01501019001007,
-          "sec": 37.19
+          "train": 0.38223705332697805,
+          "val": 4.855139942963918,
+          "sec": 31.84
         },
         {
           "epoch": 7,
-          "train": 0.488920959011289,
-          "val": 7.716739018758138,
-          "sec": 32.25
+          "train": 0.2867501949080984,
+          "val": 4.543362760543824,
+          "sec": 31.98
         },
         {
           "epoch": 8,
-          "train": 0.37565828993461514,
-          "val": 7.797137316068014,
-          "sec": 39.69
+          "train": 0.2585346917159685,
+          "val": 4.356460722287496,
+          "sec": 31.94
         },
         {
           "epoch": 9,
-          "train": 0.30495327608730954,
-          "val": 7.769937948385874,
-          "sec": 43.21
+          "train": 0.18963490292173987,
+          "val": 4.880174398422241,
+          "sec": 31.92
         }
       ],
-      "checkpoint": "C:\\Users\\adolf\\Downloads\\PLN2\\NER&RAG\\checkpoints\\bilstm_crf_char.pt",
+      "checkpoint": "C:\\Users\\ivana\\OneDrive\\Documentos\\8 Semestre\\pln\\Taller2_NER-RAG\\checkpoints\\bilstm_crf_char.pt",
       "nombre": "BiLSTM+CRF+CharCNN+FastText",
       "char_out_dim": 90
     }
@@ -237,27 +366,27 @@
       },
       {
         "token": "federación",
-        "etiqueta": "B-ORG"
+        "etiqueta": "O"
       },
       {
         "token": "Nacional",
-        "etiqueta": "I-ORG"
+        "etiqueta": "B-MISC"
       },
       {
         "token": "de",
-        "etiqueta": "I-ORG"
+        "etiqueta": "O"
       },
       {
         "token": "cafateros",
-        "etiqueta": "I-ORG"
+        "etiqueta": "B-PER"
       },
       {
         "token": "de",
-        "etiqueta": "I-ORG"
+        "etiqueta": "O"
       },
       {
         "token": "Colombia",
-        "etiqueta": "I-ORG"
+        "etiqueta": "B-PER"
       },
       {
         "token": "es",
@@ -277,7 +406,7 @@
       },
       {
         "token": "estado",
-        "etiqueta": "B-ORG"
+        "etiqueta": "O"
       },
       {
         "token": "creada",
@@ -296,7 +425,19 @@
         "etiqueta": "O"
       },
       {
-        "token": "70's.",
+        "token": "70",
+        "etiqueta": "O"
+      },
+      {
+        "token": "'",
+        "etiqueta": "O"
+      },
+      {
+        "token": "s",
+        "etiqueta": "O"
+      },
+      {
+        "token": ".",
         "etiqueta": "O"
       },
       {
@@ -320,7 +461,11 @@
         "etiqueta": "O"
       },
       {
-        "token": "Dr.",
+        "token": "Dr",
+        "etiqueta": "O"
+      },
+      {
+        "token": ".",
         "etiqueta": "O"
       },
       {
@@ -361,7 +506,7 @@
       },
       {
         "token": "Asociación",
-        "etiqueta": "O"
+        "etiqueta": "B-ORG"
       },
       {
         "token": "Colombiana",
@@ -372,8 +517,12 @@
         "etiqueta": "I-ORG"
       },
       {
-        "token": "Aviación.",
+        "token": "Aviación",
         "etiqueta": "I-ORG"
+      },
+      {
+        "token": ".",
+        "etiqueta": "O"
       },
       {
         "token": "En",
@@ -388,16 +537,24 @@
         "etiqueta": "O"
       },
       {
-        "token": "colombianas;",
+        "token": "colombianas",
         "etiqueta": "O"
       },
       {
-        "token": "Cali,",
+        "token": ";",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Cali",
+        "etiqueta": "B-PER"
+      },
+      {
+        "token": ",",
         "etiqueta": "O"
       },
       {
         "token": "Medellín",
-        "etiqueta": "O"
+        "etiqueta": "B-PER"
       },
       {
         "token": "y",
@@ -424,7 +581,11 @@
         "etiqueta": "O"
       },
       {
-        "token": "oficinas.",
+        "token": "oficinas",
+        "etiqueta": "O"
+      },
+      {
+        "token": ".",
         "etiqueta": "O"
       },
       {
@@ -531,27 +692,27 @@
       },
       {
         "token": "federación",
-        "etiqueta": "B-ORG"
+        "etiqueta": "O"
       },
       {
         "token": "Nacional",
-        "etiqueta": "I-ORG"
+        "etiqueta": "O"
       },
       {
         "token": "de",
-        "etiqueta": "I-ORG"
+        "etiqueta": "O"
       },
       {
         "token": "cafateros",
-        "etiqueta": "I-ORG"
+        "etiqueta": "O"
       },
       {
         "token": "de",
-        "etiqueta": "I-ORG"
+        "etiqueta": "O"
       },
       {
         "token": "Colombia",
-        "etiqueta": "I-ORG"
+        "etiqueta": "B-LOC"
       },
       {
         "token": "es",
@@ -571,7 +732,7 @@
       },
       {
         "token": "estado",
-        "etiqueta": "B-ORG"
+        "etiqueta": "O"
       },
       {
         "token": "creada",
@@ -590,7 +751,19 @@
         "etiqueta": "O"
       },
       {
-        "token": "70's.",
+        "token": "70",
+        "etiqueta": "O"
+      },
+      {
+        "token": "'",
+        "etiqueta": "O"
+      },
+      {
+        "token": "s",
+        "etiqueta": "O"
+      },
+      {
+        "token": ".",
         "etiqueta": "O"
       },
       {
@@ -614,7 +787,11 @@
         "etiqueta": "O"
       },
       {
-        "token": "Dr.",
+        "token": "Dr",
+        "etiqueta": "O"
+      },
+      {
+        "token": ".",
         "etiqueta": "O"
       },
       {
@@ -666,8 +843,12 @@
         "etiqueta": "I-ORG"
       },
       {
-        "token": "Aviación.",
+        "token": "Aviación",
         "etiqueta": "I-ORG"
+      },
+      {
+        "token": ".",
+        "etiqueta": "O"
       },
       {
         "token": "En",
@@ -682,11 +863,19 @@
         "etiqueta": "O"
       },
       {
-        "token": "colombianas;",
+        "token": "colombianas",
         "etiqueta": "O"
       },
       {
-        "token": "Cali,",
+        "token": ";",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Cali",
+        "etiqueta": "B-LOC"
+      },
+      {
+        "token": ",",
         "etiqueta": "O"
       },
       {
@@ -718,7 +907,11 @@
         "etiqueta": "O"
       },
       {
-        "token": "oficinas.",
+        "token": "oficinas",
+        "etiqueta": "O"
+      },
+      {
+        "token": ".",
         "etiqueta": "O"
       },
       {
@@ -775,7 +968,7 @@
       },
       {
         "token": "instituto",
-        "etiqueta": "B-ORG"
+        "etiqueta": "O"
       },
       {
         "token": "colombiano",
@@ -825,27 +1018,27 @@
       },
       {
         "token": "federación",
-        "etiqueta": "B-ORG"
+        "etiqueta": "O"
       },
       {
         "token": "Nacional",
-        "etiqueta": "I-ORG"
+        "etiqueta": "B-MISC"
       },
       {
         "token": "de",
-        "etiqueta": "I-ORG"
+        "etiqueta": "I-MISC"
       },
       {
         "token": "cafateros",
-        "etiqueta": "I-ORG"
+        "etiqueta": "I-MISC"
       },
       {
         "token": "de",
-        "etiqueta": "I-ORG"
+        "etiqueta": "I-MISC"
       },
       {
         "token": "Colombia",
-        "etiqueta": "I-ORG"
+        "etiqueta": "B-LOC"
       },
       {
         "token": "es",
@@ -865,7 +1058,7 @@
       },
       {
         "token": "estado",
-        "etiqueta": "B-ORG"
+        "etiqueta": "O"
       },
       {
         "token": "creada",
@@ -884,7 +1077,19 @@
         "etiqueta": "O"
       },
       {
-        "token": "70's.",
+        "token": "70",
+        "etiqueta": "O"
+      },
+      {
+        "token": "'",
+        "etiqueta": "O"
+      },
+      {
+        "token": "s",
+        "etiqueta": "O"
+      },
+      {
+        "token": ".",
         "etiqueta": "O"
       },
       {
@@ -908,7 +1113,11 @@
         "etiqueta": "O"
       },
       {
-        "token": "Dr.",
+        "token": "Dr",
+        "etiqueta": "O"
+      },
+      {
+        "token": ".",
         "etiqueta": "O"
       },
       {
@@ -960,8 +1169,12 @@
         "etiqueta": "I-ORG"
       },
       {
-        "token": "Aviación.",
+        "token": "Aviación",
         "etiqueta": "I-ORG"
+      },
+      {
+        "token": ".",
+        "etiqueta": "O"
       },
       {
         "token": "En",
@@ -976,16 +1189,24 @@
         "etiqueta": "O"
       },
       {
-        "token": "colombianas;",
+        "token": "colombianas",
         "etiqueta": "O"
       },
       {
-        "token": "Cali,",
+        "token": ";",
+        "etiqueta": "O"
+      },
+      {
+        "token": "Cali",
+        "etiqueta": "B-LOC"
+      },
+      {
+        "token": ",",
         "etiqueta": "O"
       },
       {
         "token": "Medellín",
-        "etiqueta": "O"
+        "etiqueta": "B-LOC"
       },
       {
         "token": "y",
@@ -1012,7 +1233,11 @@
         "etiqueta": "O"
       },
       {
-        "token": "oficinas.",
+        "token": "oficinas",
+        "etiqueta": "O"
+      },
+      {
+        "token": ".",
         "etiqueta": "O"
       },
       {
@@ -1081,13 +1306,101 @@
       },
       {
         "token": "café",
-        "etiqueta": "B-LOC"
+        "etiqueta": "O"
       }
+    ]
+  },
+  "entidades_cafeteros": {
+    "BiLSTM base": [
+      [
+        "MISC",
+        "Nacional"
+      ],
+      [
+        "PER",
+        "cafateros"
+      ],
+      [
+        "PER",
+        "Colombia"
+      ],
+      [
+        "PER",
+        "Augusto Guerra"
+      ],
+      [
+        "ORG",
+        "Asociación Colombiana de Aviación"
+      ],
+      [
+        "PER",
+        "Cali"
+      ],
+      [
+        "PER",
+        "Medellín"
+      ],
+      [
+        "LOC",
+        "Bogotá"
+      ]
+    ],
+    "BiLSTM+CRF+FastText": [
+      [
+        "LOC",
+        "Colombia"
+      ],
+      [
+        "PER",
+        "Augusto Guerra"
+      ],
+      [
+        "ORG",
+        "Asociación Colombiana de Aviación"
+      ],
+      [
+        "LOC",
+        "Cali"
+      ],
+      [
+        "LOC",
+        "Bogotá"
+      ]
+    ],
+    "BiLSTM+CRF+CharCNN+FastText": [
+      [
+        "MISC",
+        "Nacional de cafateros de"
+      ],
+      [
+        "LOC",
+        "Colombia"
+      ],
+      [
+        "PER",
+        "Augusto Guerra"
+      ],
+      [
+        "ORG",
+        "Asociación Colombiana de Aviación"
+      ],
+      [
+        "LOC",
+        "Cali"
+      ],
+      [
+        "LOC",
+        "Medellín"
+      ],
+      [
+        "LOC",
+        "Bogotá"
+      ]
     ]
   },
   "limitaciones": [
     "Tope de 25 épocas con early stopping (paciencia 6). El notebook base permite 50.",
-    "El 64.3 % del enunciado es la referencia del docente, no esta corrida."
+    "El 64.3 % del enunciado es la referencia del docente; esta corrida entrena sin fuga de test en vocabulario."
   ],
-  "conclusiones": "BiLSTM base: precision=0.6224, recall=0.6207, F1=0.6216 sobre 1517 oraciones de esp.testb, 9 épocas, mejor val=0.2326.\nBiLSTM+CRF+FastText: precision=0.6948, recall=0.7201, F1=0.7072 sobre 1517 oraciones de esp.testb, 8 épocas, mejor val=4.7725.\nBiLSTM+CRF+CharCNN+FastText: precision=0.7295, recall=0.7061, F1=0.7176 sobre 1517 oraciones de esp.testb, 9 épocas, mejor val=5.1709.\nEl F1 más alto de esta corrida es 0.7176 (BiLSTM+CRF+CharCNN+FastText).\nEl más bajo es 0.6216 (BiLSTM base).\nEn el texto de la Federación, las tres salidas están impresas arriba. Si un modelo marca ORG donde otro marca O, esa diferencia es la que muestra la impresión, no una etiqueta esperada escrita a mano."
+  "conclusiones": "BiLSTM base: precision=0.6113, recall=0.6367, F1=0.6237 sobre 1517 oraciones de esp.testb, 8 épocas, mejor val=0.2188.\nBiLSTM+CRF+FastText: precision=0.7655, recall=0.6679, F1=0.7134 sobre 1517 oraciones de esp.testb, 8 épocas, mejor val=3.4879.\nBiLSTM+CRF+CharCNN+FastText: precision=0.7681, recall=0.7353, F1=0.7514 sobre 1517 oraciones de esp.testb, 9 épocas, mejor val=3.3003.\nEl F1 más alto de esta corrida es 0.7514 (BiLSTM+CRF+CharCNN+FastText), superando la referencia docente (0.6430).\nEl más bajo es 0.6237 (BiLSTM base)."
 }

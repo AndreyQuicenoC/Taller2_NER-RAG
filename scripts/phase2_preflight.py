@@ -97,7 +97,9 @@ def main():
             rep["checks"]["openrouter"] = {
                 "ok": True,
                 "n_modelos": len(ids),
-                "qwen3_8b": "qwen/qwen3-8b" in ids,
+                "qwen3_5_9b": "qwen/qwen3.5-9b" in ids,
+                "gpt_4o_mini": "openai/gpt-4o-mini" in ids,
+                "llama3_3_70b": "meta-llama/llama-3.3-70b-instruct" in ids,
             }
         except Exception as e:
             rep["checks"]["openrouter"] = {"ok": False, "error": f"{type(e).__name__}: {e}"}

@@ -1,9 +1,12 @@
 {
   "notebook": "02_ner_llm_finetuning",
+  "timestamp": "2026-12-14T21:46:17",
   "seed": 42,
   "device": "cuda",
   "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
   "epochs": 6,
+  "max_length": 256,
+  "referencia_bert_base_cased_f1": 0.75,
   "corridas": [
     {
       "nombre": "BETO",
@@ -2890,6 +2893,14 @@
             "etiqueta": "O"
           }
         ]
+      },
+      "accuracy": 0.9847214133178024,
+      "eval_estricta_hf": {
+        "f1": 0.8698208286674133,
+        "precision": 0.8649777282850779,
+        "recall": 0.8747184684684685,
+        "accuracy": 0.9847214133178024,
+        "support_total": 3552
       }
     },
     {
@@ -5705,12 +5716,1893 @@
             "etiqueta": "O"
           }
         ]
+      },
+      "accuracy": 0.9869000718070138,
+      "eval_estricta_hf": {
+        "f1": 0.8864049182618414,
+        "precision": 0.8811111111111111,
+        "recall": 0.8917627213944335,
+        "accuracy": 0.9869000718070138,
+        "support_total": 3557
       }
     }
   ],
+  "inferencia_hf": {
+    "BETO-bs32": {
+      "repo_id": "AndreyQuicenoC/BETO-bs32",
+      "eval_testb_estricta": {
+        "precision": 0.8649777282850779,
+        "recall": 0.8747184684684685,
+        "f1": 0.8698208286674133,
+        "accuracy": 0.9847214133178024,
+        "support_total": 3552,
+        "report_dict": {
+          "LOC": {
+            "precision": 0.8892156862745098,
+            "recall": 0.8382624768946395,
+            "f1-score": 0.862987630827783,
+            "support": 1082
+          },
+          "MISC": {
+            "precision": 0.6693766937669376,
+            "recall": 0.7264705882352941,
+            "f1-score": 0.6967559943582511,
+            "support": 340
+          },
+          "ORG": {
+            "precision": 0.8473648186173853,
+            "recall": 0.8855507868383404,
+            "f1-score": 0.8660370759006645,
+            "support": 1398
+          },
+          "PER": {
+            "precision": 0.9636118598382749,
+            "recall": 0.976775956284153,
+            "f1-score": 0.9701492537313433,
+            "support": 732
+          },
+          "micro avg": {
+            "precision": 0.8649777282850779,
+            "recall": 0.8747184684684685,
+            "f1-score": 0.8698208286674133,
+            "support": 3552
+          },
+          "macro avg": {
+            "precision": 0.842392264624277,
+            "recall": 0.8567649520631068,
+            "f1-score": 0.8489824887045104,
+            "support": 3552
+          },
+          "weighted avg": {
+            "precision": 0.867032473608812,
+            "recall": 0.8747184684684685,
+            "f1-score": 0.8703600057651856,
+            "support": 3552
+          }
+        }
+      },
+      "clinico": [
+        {
+          "token": "Paciente",
+          "etiqueta": "O"
+        },
+        {
+          "token": "masculino",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "72",
+          "etiqueta": "O"
+        },
+        {
+          "token": "años",
+          "etiqueta": "O"
+        },
+        {
+          "token": "con",
+          "etiqueta": "O"
+        },
+        {
+          "token": "antecedentes",
+          "etiqueta": "O"
+        },
+        {
+          "token": "médicos",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "hipertensión",
+          "etiqueta": "O"
+        },
+        {
+          "token": "arterial",
+          "etiqueta": "O"
+        },
+        {
+          "token": "(",
+          "etiqueta": "O"
+        },
+        {
+          "token": "HTA",
+          "etiqueta": "B-MISC"
+        },
+        {
+          "token": ")",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Actualmente",
+          "etiqueta": "O"
+        },
+        {
+          "token": "presenta",
+          "etiqueta": "O"
+        },
+        {
+          "token": "un",
+          "etiqueta": "O"
+        },
+        {
+          "token": "tumor",
+          "etiqueta": "O"
+        },
+        {
+          "token": "prostático",
+          "etiqueta": "O"
+        },
+        {
+          "token": "bilateral",
+          "etiqueta": "O"
+        },
+        {
+          "token": "confirmado",
+          "etiqueta": "O"
+        },
+        {
+          "token": "mediante",
+          "etiqueta": "O"
+        },
+        {
+          "token": "biopsia",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "El",
+          "etiqueta": "O"
+        },
+        {
+          "token": "diagnóstico",
+          "etiqueta": "O"
+        },
+        {
+          "token": "histológico",
+          "etiqueta": "O"
+        },
+        {
+          "token": "reveló",
+          "etiqueta": "O"
+        },
+        {
+          "token": "un",
+          "etiqueta": "O"
+        },
+        {
+          "token": "adenocarcinoma",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "próstata",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "El",
+          "etiqueta": "O"
+        },
+        {
+          "token": "puntaje",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Gleason",
+          "etiqueta": "B-PER"
+        },
+        {
+          "token": "reportado",
+          "etiqueta": "O"
+        },
+        {
+          "token": "fue",
+          "etiqueta": "O"
+        },
+        {
+          "token": "3",
+          "etiqueta": "O"
+        },
+        {
+          "token": "+",
+          "etiqueta": "O"
+        },
+        {
+          "token": "3",
+          "etiqueta": "O"
+        },
+        {
+          "token": ",",
+          "etiqueta": "O"
+        },
+        {
+          "token": "lo",
+          "etiqueta": "O"
+        },
+        {
+          "token": "que",
+          "etiqueta": "O"
+        },
+        {
+          "token": "indica",
+          "etiqueta": "O"
+        },
+        {
+          "token": "un",
+          "etiqueta": "O"
+        },
+        {
+          "token": "cáncer",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "bajo",
+          "etiqueta": "O"
+        },
+        {
+          "token": "grado",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "El",
+          "etiqueta": "O"
+        },
+        {
+          "token": "PSA",
+          "etiqueta": "O"
+        },
+        {
+          "token": "más",
+          "etiqueta": "O"
+        },
+        {
+          "token": "alto",
+          "etiqueta": "O"
+        },
+        {
+          "token": "registrado",
+          "etiqueta": "O"
+        },
+        {
+          "token": "en",
+          "etiqueta": "O"
+        },
+        {
+          "token": "la",
+          "etiqueta": "O"
+        },
+        {
+          "token": "historia",
+          "etiqueta": "O"
+        },
+        {
+          "token": "clínica",
+          "etiqueta": "O"
+        },
+        {
+          "token": "fue",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "9",
+          "etiqueta": "O"
+        },
+        {
+          "token": ",",
+          "etiqueta": "O"
+        },
+        {
+          "token": "9",
+          "etiqueta": "O"
+        },
+        {
+          "token": "ng",
+          "etiqueta": "O"
+        },
+        {
+          "token": "/",
+          "etiqueta": "O"
+        },
+        {
+          "token": "dL",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "La",
+          "etiqueta": "O"
+        },
+        {
+          "token": "resonancia",
+          "etiqueta": "O"
+        },
+        {
+          "token": "magnética",
+          "etiqueta": "O"
+        },
+        {
+          "token": "no",
+          "etiqueta": "O"
+        },
+        {
+          "token": "evidenció",
+          "etiqueta": "O"
+        },
+        {
+          "token": "lesiones",
+          "etiqueta": "O"
+        },
+        {
+          "token": "metastásicas",
+          "etiqueta": "O"
+        },
+        {
+          "token": "ni",
+          "etiqueta": "O"
+        },
+        {
+          "token": "afectación",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "la",
+          "etiqueta": "O"
+        },
+        {
+          "token": "cápsula",
+          "etiqueta": "O"
+        },
+        {
+          "token": "prostática",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Las",
+          "etiqueta": "O"
+        },
+        {
+          "token": "vesículas",
+          "etiqueta": "O"
+        },
+        {
+          "token": "seminales",
+          "etiqueta": "O"
+        },
+        {
+          "token": "se",
+          "etiqueta": "O"
+        },
+        {
+          "token": "observaron",
+          "etiqueta": "O"
+        },
+        {
+          "token": "normales",
+          "etiqueta": "O"
+        },
+        {
+          "token": "en",
+          "etiqueta": "O"
+        },
+        {
+          "token": "las",
+          "etiqueta": "O"
+        },
+        {
+          "token": "imágenes",
+          "etiqueta": "O"
+        },
+        {
+          "token": "por",
+          "etiqueta": "O"
+        },
+        {
+          "token": "resonancia",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "No",
+          "etiqueta": "O"
+        },
+        {
+          "token": "se",
+          "etiqueta": "O"
+        },
+        {
+          "token": "detectaron",
+          "etiqueta": "O"
+        },
+        {
+          "token": "adenopatías",
+          "etiqueta": "O"
+        },
+        {
+          "token": "ni",
+          "etiqueta": "O"
+        },
+        {
+          "token": "lesiones",
+          "etiqueta": "O"
+        },
+        {
+          "token": "óseas",
+          "etiqueta": "O"
+        },
+        {
+          "token": "sospechosas",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "La",
+          "etiqueta": "O"
+        },
+        {
+          "token": "gammagrafía",
+          "etiqueta": "O"
+        },
+        {
+          "token": "ósea",
+          "etiqueta": "O"
+        },
+        {
+          "token": "fue",
+          "etiqueta": "O"
+        },
+        {
+          "token": "negativa",
+          "etiqueta": "O"
+        },
+        {
+          "token": "para",
+          "etiqueta": "O"
+        },
+        {
+          "token": "metástasis",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "El",
+          "etiqueta": "O"
+        },
+        {
+          "token": "cuadro",
+          "etiqueta": "O"
+        },
+        {
+          "token": "clínico",
+          "etiqueta": "O"
+        },
+        {
+          "token": "sugiere",
+          "etiqueta": "O"
+        },
+        {
+          "token": "una",
+          "etiqueta": "O"
+        },
+        {
+          "token": "neoplasia",
+          "etiqueta": "O"
+        },
+        {
+          "token": "localizada",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "bajo",
+          "etiqueta": "O"
+        },
+        {
+          "token": "riesgo",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        }
+      ],
+      "clinico_entidades": [
+        {
+          "categoria": "MISC",
+          "texto": "HTA",
+          "score": 0.8393
+        },
+        {
+          "categoria": "PER",
+          "texto": "Gleason",
+          "score": 0.9931
+        }
+      ],
+      "cafeteros": [
+        {
+          "token": "En",
+          "etiqueta": "O"
+        },
+        {
+          "token": "el",
+          "etiqueta": "O"
+        },
+        {
+          "token": "año",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "1980",
+          "etiqueta": "O"
+        },
+        {
+          "token": "se",
+          "etiqueta": "O"
+        },
+        {
+          "token": "creó",
+          "etiqueta": "O"
+        },
+        {
+          "token": "la",
+          "etiqueta": "O"
+        },
+        {
+          "token": "federación",
+          "etiqueta": "B-ORG"
+        },
+        {
+          "token": "Nacional",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "de",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "cafateros",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "de",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "Colombia",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "es",
+          "etiqueta": "O"
+        },
+        {
+          "token": "una",
+          "etiqueta": "O"
+        },
+        {
+          "token": "entidad",
+          "etiqueta": "O"
+        },
+        {
+          "token": "del",
+          "etiqueta": "O"
+        },
+        {
+          "token": "estado",
+          "etiqueta": "O"
+        },
+        {
+          "token": "creada",
+          "etiqueta": "O"
+        },
+        {
+          "token": "en",
+          "etiqueta": "O"
+        },
+        {
+          "token": "los",
+          "etiqueta": "O"
+        },
+        {
+          "token": "años",
+          "etiqueta": "O"
+        },
+        {
+          "token": "70",
+          "etiqueta": "O"
+        },
+        {
+          "token": "'",
+          "etiqueta": "O"
+        },
+        {
+          "token": "s",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "El",
+          "etiqueta": "O"
+        },
+        {
+          "token": "primer",
+          "etiqueta": "O"
+        },
+        {
+          "token": "presidente",
+          "etiqueta": "O"
+        },
+        {
+          "token": "fue",
+          "etiqueta": "O"
+        },
+        {
+          "token": "el",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Dr",
+          "etiqueta": "B-PER"
+        },
+        {
+          "token": ".",
+          "etiqueta": "B-PER"
+        },
+        {
+          "token": "Augusto",
+          "etiqueta": "B-PER"
+        },
+        {
+          "token": "Guerra",
+          "etiqueta": "I-PER"
+        },
+        {
+          "token": "y",
+          "etiqueta": "O"
+        },
+        {
+          "token": "contó",
+          "etiqueta": "O"
+        },
+        {
+          "token": "con",
+          "etiqueta": "O"
+        },
+        {
+          "token": "el",
+          "etiqueta": "O"
+        },
+        {
+          "token": "aval",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "la",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Asociación",
+          "etiqueta": "B-ORG"
+        },
+        {
+          "token": "Colombiana",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "de",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "Aviación",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "En",
+          "etiqueta": "O"
+        },
+        {
+          "token": "varias",
+          "etiqueta": "O"
+        },
+        {
+          "token": "ciudades",
+          "etiqueta": "O"
+        },
+        {
+          "token": "colombianas",
+          "etiqueta": "O"
+        },
+        {
+          "token": ";",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Cali",
+          "etiqueta": "B-LOC"
+        },
+        {
+          "token": ",",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Medellín",
+          "etiqueta": "B-LOC"
+        },
+        {
+          "token": "y",
+          "etiqueta": "O"
+        },
+        {
+          "token": "especialmente",
+          "etiqueta": "O"
+        },
+        {
+          "token": "en",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Bogotá",
+          "etiqueta": "B-LOC"
+        },
+        {
+          "token": "funcionan",
+          "etiqueta": "O"
+        },
+        {
+          "token": "sus",
+          "etiqueta": "O"
+        },
+        {
+          "token": "oficinas",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Estas",
+          "etiqueta": "O"
+        },
+        {
+          "token": "ciudades",
+          "etiqueta": "O"
+        },
+        {
+          "token": "tuvieron",
+          "etiqueta": "O"
+        },
+        {
+          "token": "el",
+          "etiqueta": "O"
+        },
+        {
+          "token": "privilegio",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "emplear",
+          "etiqueta": "O"
+        },
+        {
+          "token": "más",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "1000",
+          "etiqueta": "O"
+        },
+        {
+          "token": "personas",
+          "etiqueta": "O"
+        },
+        {
+          "token": "venidas",
+          "etiqueta": "O"
+        },
+        {
+          "token": "del",
+          "etiqueta": "O"
+        },
+        {
+          "token": "instituto",
+          "etiqueta": "O"
+        },
+        {
+          "token": "colombiano",
+          "etiqueta": "O"
+        },
+        {
+          "token": "del",
+          "etiqueta": "O"
+        },
+        {
+          "token": "café",
+          "etiqueta": "O"
+        }
+      ],
+      "cafeteros_entidades": [
+        {
+          "categoria": "ORG",
+          "texto": "federación Nacional de cafateros de Colombia",
+          "score": 0.76
+        },
+        {
+          "categoria": "PER",
+          "texto": "Dr",
+          "score": 0.8916
+        },
+        {
+          "categoria": "PER",
+          "texto": ".",
+          "score": 0.582
+        },
+        {
+          "categoria": "PER",
+          "texto": "Augusto Guerra",
+          "score": 0.9882
+        },
+        {
+          "categoria": "ORG",
+          "texto": "Asociación Colombiana de Aviación",
+          "score": 0.9976
+        },
+        {
+          "categoria": "LOC",
+          "texto": "Cali",
+          "score": 0.9965
+        },
+        {
+          "categoria": "LOC",
+          "texto": "Medellín",
+          "score": 0.9966
+        },
+        {
+          "categoria": "LOC",
+          "texto": "Bogotá",
+          "score": 0.9964
+        }
+      ]
+    },
+    "XLM-RoBERTa-Large-bs32": {
+      "repo_id": "AndreyQuicenoC/XLM-RoBERTa-Large-bs32",
+      "eval_testb_estricta": {
+        "precision": 0.8811111111111111,
+        "recall": 0.8917627213944335,
+        "f1": 0.8864049182618414,
+        "accuracy": 0.9869000718070138,
+        "support_total": 3557,
+        "report_dict": {
+          "LOC": {
+            "precision": 0.8854166666666666,
+            "recall": 0.863342566943675,
+            "f1-score": 0.874240299205236,
+            "support": 1083
+          },
+          "MISC": {
+            "precision": 0.7561728395061729,
+            "recall": 0.7205882352941176,
+            "f1-score": 0.7379518072289156,
+            "support": 340
+          },
+          "ORG": {
+            "precision": 0.8625850340136054,
+            "recall": 0.9057142857142857,
+            "f1-score": 0.883623693379791,
+            "support": 1400
+          },
+          "PER": {
+            "precision": 0.9653333333333334,
+            "recall": 0.9863760217983651,
+            "f1-score": 0.9757412398921834,
+            "support": 734
+          },
+          "micro avg": {
+            "precision": 0.8811111111111111,
+            "recall": 0.8917627213944335,
+            "f1-score": 0.8864049182618414,
+            "support": 3557
+          },
+          "macro avg": {
+            "precision": 0.8673769683799446,
+            "recall": 0.8690052774376109,
+            "f1-score": 0.8678892599265315,
+            "support": 3557
+          },
+          "weighted avg": {
+            "precision": 0.8805675371711592,
+            "recall": 0.8917627213944335,
+            "f1-score": 0.885851307087341,
+            "support": 3557
+          }
+        }
+      },
+      "clinico": [
+        {
+          "token": "Paciente",
+          "etiqueta": "O"
+        },
+        {
+          "token": "masculino",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "72",
+          "etiqueta": "O"
+        },
+        {
+          "token": "años",
+          "etiqueta": "O"
+        },
+        {
+          "token": "con",
+          "etiqueta": "O"
+        },
+        {
+          "token": "antecedentes",
+          "etiqueta": "O"
+        },
+        {
+          "token": "médicos",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "hipertensión",
+          "etiqueta": "O"
+        },
+        {
+          "token": "arterial",
+          "etiqueta": "O"
+        },
+        {
+          "token": "(",
+          "etiqueta": "O"
+        },
+        {
+          "token": "HTA",
+          "etiqueta": "B-MISC"
+        },
+        {
+          "token": ")",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Actualmente",
+          "etiqueta": "O"
+        },
+        {
+          "token": "presenta",
+          "etiqueta": "O"
+        },
+        {
+          "token": "un",
+          "etiqueta": "O"
+        },
+        {
+          "token": "tumor",
+          "etiqueta": "O"
+        },
+        {
+          "token": "prostático",
+          "etiqueta": "O"
+        },
+        {
+          "token": "bilateral",
+          "etiqueta": "O"
+        },
+        {
+          "token": "confirmado",
+          "etiqueta": "O"
+        },
+        {
+          "token": "mediante",
+          "etiqueta": "O"
+        },
+        {
+          "token": "biopsia",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "El",
+          "etiqueta": "O"
+        },
+        {
+          "token": "diagnóstico",
+          "etiqueta": "O"
+        },
+        {
+          "token": "histológico",
+          "etiqueta": "O"
+        },
+        {
+          "token": "reveló",
+          "etiqueta": "O"
+        },
+        {
+          "token": "un",
+          "etiqueta": "O"
+        },
+        {
+          "token": "adenocarcinoma",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "próstata",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "El",
+          "etiqueta": "O"
+        },
+        {
+          "token": "puntaje",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Gleason",
+          "etiqueta": "B-MISC"
+        },
+        {
+          "token": "reportado",
+          "etiqueta": "O"
+        },
+        {
+          "token": "fue",
+          "etiqueta": "O"
+        },
+        {
+          "token": "3",
+          "etiqueta": "O"
+        },
+        {
+          "token": "+",
+          "etiqueta": "O"
+        },
+        {
+          "token": "3",
+          "etiqueta": "O"
+        },
+        {
+          "token": ",",
+          "etiqueta": "O"
+        },
+        {
+          "token": "lo",
+          "etiqueta": "O"
+        },
+        {
+          "token": "que",
+          "etiqueta": "O"
+        },
+        {
+          "token": "indica",
+          "etiqueta": "O"
+        },
+        {
+          "token": "un",
+          "etiqueta": "O"
+        },
+        {
+          "token": "cáncer",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "bajo",
+          "etiqueta": "O"
+        },
+        {
+          "token": "grado",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "El",
+          "etiqueta": "O"
+        },
+        {
+          "token": "PSA",
+          "etiqueta": "B-MISC"
+        },
+        {
+          "token": "más",
+          "etiqueta": "O"
+        },
+        {
+          "token": "alto",
+          "etiqueta": "O"
+        },
+        {
+          "token": "registrado",
+          "etiqueta": "O"
+        },
+        {
+          "token": "en",
+          "etiqueta": "O"
+        },
+        {
+          "token": "la",
+          "etiqueta": "O"
+        },
+        {
+          "token": "historia",
+          "etiqueta": "O"
+        },
+        {
+          "token": "clínica",
+          "etiqueta": "O"
+        },
+        {
+          "token": "fue",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "9",
+          "etiqueta": "O"
+        },
+        {
+          "token": ",",
+          "etiqueta": "O"
+        },
+        {
+          "token": "9",
+          "etiqueta": "O"
+        },
+        {
+          "token": "ng",
+          "etiqueta": "O"
+        },
+        {
+          "token": "/",
+          "etiqueta": "O"
+        },
+        {
+          "token": "dL",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "La",
+          "etiqueta": "O"
+        },
+        {
+          "token": "resonancia",
+          "etiqueta": "O"
+        },
+        {
+          "token": "magnética",
+          "etiqueta": "O"
+        },
+        {
+          "token": "no",
+          "etiqueta": "O"
+        },
+        {
+          "token": "evidenció",
+          "etiqueta": "O"
+        },
+        {
+          "token": "lesiones",
+          "etiqueta": "O"
+        },
+        {
+          "token": "metastásicas",
+          "etiqueta": "O"
+        },
+        {
+          "token": "ni",
+          "etiqueta": "O"
+        },
+        {
+          "token": "afectación",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "la",
+          "etiqueta": "O"
+        },
+        {
+          "token": "cápsula",
+          "etiqueta": "O"
+        },
+        {
+          "token": "prostática",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Las",
+          "etiqueta": "O"
+        },
+        {
+          "token": "vesículas",
+          "etiqueta": "O"
+        },
+        {
+          "token": "seminales",
+          "etiqueta": "O"
+        },
+        {
+          "token": "se",
+          "etiqueta": "O"
+        },
+        {
+          "token": "observaron",
+          "etiqueta": "O"
+        },
+        {
+          "token": "normales",
+          "etiqueta": "O"
+        },
+        {
+          "token": "en",
+          "etiqueta": "O"
+        },
+        {
+          "token": "las",
+          "etiqueta": "O"
+        },
+        {
+          "token": "imágenes",
+          "etiqueta": "O"
+        },
+        {
+          "token": "por",
+          "etiqueta": "O"
+        },
+        {
+          "token": "resonancia",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "No",
+          "etiqueta": "O"
+        },
+        {
+          "token": "se",
+          "etiqueta": "O"
+        },
+        {
+          "token": "detectaron",
+          "etiqueta": "O"
+        },
+        {
+          "token": "adenopatías",
+          "etiqueta": "O"
+        },
+        {
+          "token": "ni",
+          "etiqueta": "O"
+        },
+        {
+          "token": "lesiones",
+          "etiqueta": "O"
+        },
+        {
+          "token": "óseas",
+          "etiqueta": "O"
+        },
+        {
+          "token": "sospechosas",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "La",
+          "etiqueta": "O"
+        },
+        {
+          "token": "gammagrafía",
+          "etiqueta": "O"
+        },
+        {
+          "token": "ósea",
+          "etiqueta": "O"
+        },
+        {
+          "token": "fue",
+          "etiqueta": "O"
+        },
+        {
+          "token": "negativa",
+          "etiqueta": "O"
+        },
+        {
+          "token": "para",
+          "etiqueta": "O"
+        },
+        {
+          "token": "metástasis",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "El",
+          "etiqueta": "O"
+        },
+        {
+          "token": "cuadro",
+          "etiqueta": "O"
+        },
+        {
+          "token": "clínico",
+          "etiqueta": "O"
+        },
+        {
+          "token": "sugiere",
+          "etiqueta": "O"
+        },
+        {
+          "token": "una",
+          "etiqueta": "O"
+        },
+        {
+          "token": "neoplasia",
+          "etiqueta": "O"
+        },
+        {
+          "token": "localizada",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "bajo",
+          "etiqueta": "O"
+        },
+        {
+          "token": "riesgo",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        }
+      ],
+      "clinico_entidades": [
+        {
+          "categoria": "MISC",
+          "texto": "HTA",
+          "score": 0.9415
+        },
+        {
+          "categoria": "MISC",
+          "texto": "Gleason",
+          "score": 0.9368
+        },
+        {
+          "categoria": "MISC",
+          "texto": "PSA",
+          "score": 0.9631
+        },
+        {
+          "categoria": "MISC",
+          "texto": "/dL",
+          "score": 0.8205
+        }
+      ],
+      "cafeteros": [
+        {
+          "token": "En",
+          "etiqueta": "O"
+        },
+        {
+          "token": "el",
+          "etiqueta": "O"
+        },
+        {
+          "token": "año",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "1980",
+          "etiqueta": "O"
+        },
+        {
+          "token": "se",
+          "etiqueta": "O"
+        },
+        {
+          "token": "creó",
+          "etiqueta": "O"
+        },
+        {
+          "token": "la",
+          "etiqueta": "O"
+        },
+        {
+          "token": "federación",
+          "etiqueta": "B-ORG"
+        },
+        {
+          "token": "Nacional",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "de",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "cafateros",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "de",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "Colombia",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "es",
+          "etiqueta": "O"
+        },
+        {
+          "token": "una",
+          "etiqueta": "O"
+        },
+        {
+          "token": "entidad",
+          "etiqueta": "O"
+        },
+        {
+          "token": "del",
+          "etiqueta": "O"
+        },
+        {
+          "token": "estado",
+          "etiqueta": "O"
+        },
+        {
+          "token": "creada",
+          "etiqueta": "O"
+        },
+        {
+          "token": "en",
+          "etiqueta": "O"
+        },
+        {
+          "token": "los",
+          "etiqueta": "O"
+        },
+        {
+          "token": "años",
+          "etiqueta": "O"
+        },
+        {
+          "token": "70",
+          "etiqueta": "O"
+        },
+        {
+          "token": "'",
+          "etiqueta": "O"
+        },
+        {
+          "token": "s",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "El",
+          "etiqueta": "O"
+        },
+        {
+          "token": "primer",
+          "etiqueta": "O"
+        },
+        {
+          "token": "presidente",
+          "etiqueta": "O"
+        },
+        {
+          "token": "fue",
+          "etiqueta": "O"
+        },
+        {
+          "token": "el",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Dr",
+          "etiqueta": "B-PER"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Augusto",
+          "etiqueta": "B-PER"
+        },
+        {
+          "token": "Guerra",
+          "etiqueta": "I-PER"
+        },
+        {
+          "token": "y",
+          "etiqueta": "O"
+        },
+        {
+          "token": "contó",
+          "etiqueta": "O"
+        },
+        {
+          "token": "con",
+          "etiqueta": "O"
+        },
+        {
+          "token": "el",
+          "etiqueta": "O"
+        },
+        {
+          "token": "aval",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "la",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Asociación",
+          "etiqueta": "B-ORG"
+        },
+        {
+          "token": "Colombiana",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "de",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": "Aviación",
+          "etiqueta": "I-ORG"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "En",
+          "etiqueta": "O"
+        },
+        {
+          "token": "varias",
+          "etiqueta": "O"
+        },
+        {
+          "token": "ciudades",
+          "etiqueta": "O"
+        },
+        {
+          "token": "colombianas",
+          "etiqueta": "O"
+        },
+        {
+          "token": ";",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Cali",
+          "etiqueta": "B-LOC"
+        },
+        {
+          "token": ",",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Medellín",
+          "etiqueta": "B-LOC"
+        },
+        {
+          "token": "y",
+          "etiqueta": "O"
+        },
+        {
+          "token": "especialmente",
+          "etiqueta": "O"
+        },
+        {
+          "token": "en",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Bogotá",
+          "etiqueta": "B-LOC"
+        },
+        {
+          "token": "funcionan",
+          "etiqueta": "O"
+        },
+        {
+          "token": "sus",
+          "etiqueta": "O"
+        },
+        {
+          "token": "oficinas",
+          "etiqueta": "O"
+        },
+        {
+          "token": ".",
+          "etiqueta": "O"
+        },
+        {
+          "token": "Estas",
+          "etiqueta": "O"
+        },
+        {
+          "token": "ciudades",
+          "etiqueta": "O"
+        },
+        {
+          "token": "tuvieron",
+          "etiqueta": "O"
+        },
+        {
+          "token": "el",
+          "etiqueta": "O"
+        },
+        {
+          "token": "privilegio",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "emplear",
+          "etiqueta": "O"
+        },
+        {
+          "token": "más",
+          "etiqueta": "O"
+        },
+        {
+          "token": "de",
+          "etiqueta": "O"
+        },
+        {
+          "token": "1000",
+          "etiqueta": "O"
+        },
+        {
+          "token": "personas",
+          "etiqueta": "O"
+        },
+        {
+          "token": "venidas",
+          "etiqueta": "O"
+        },
+        {
+          "token": "del",
+          "etiqueta": "O"
+        },
+        {
+          "token": "instituto",
+          "etiqueta": "O"
+        },
+        {
+          "token": "colombiano",
+          "etiqueta": "O"
+        },
+        {
+          "token": "del",
+          "etiqueta": "O"
+        },
+        {
+          "token": "café",
+          "etiqueta": "O"
+        }
+      ],
+      "cafeteros_entidades": [
+        {
+          "categoria": "ORG",
+          "texto": "federación Nacional de cafateros de Colombia",
+          "score": 0.9595
+        },
+        {
+          "categoria": "PER",
+          "texto": "Dr. Augusto Guerra",
+          "score": 0.9915
+        },
+        {
+          "categoria": "ORG",
+          "texto": "Asociación Colombiana de Aviación",
+          "score": 0.9903
+        },
+        {
+          "categoria": "LOC",
+          "texto": "Cali",
+          "score": 0.9994
+        },
+        {
+          "categoria": "LOC",
+          "texto": "Medellín",
+          "score": 0.9988
+        },
+        {
+          "categoria": "LOC",
+          "texto": "Bogotá",
+          "score": 0.9992
+        }
+      ]
+    }
+  },
   "limitaciones": [
-    "No hay dataset anotado de próstata en el material: no se hace finetuning clínico."
+    "El archivo dataset-próstata-anotado-NER no existe en el material del taller: no se hace fine-tuning supervisado clínico; el texto clínico se infiere con los modelos CoNLL publicados en HF Hub."
   ],
-  "anotaciones": {},
-  "conclusiones": "BETO batch 8 (full): F1=0.8740, P=0.8684, R=0.8797, 428.28 s.\nBETO batch 16 (full): F1=0.8736, P=0.8670, R=0.8803, 270.37 s.\nBETO batch 32 (full): F1=0.8642, P=0.8565, R=0.8721, 206.35 s.\nXLM-RoBERTa-Large batch 8 (full): F1=0.8885, P=0.8812, R=0.8960, 2837.14 s.\nXLM-RoBERTa-Large batch 16 (full): F1=0.8873, P=0.8786, R=0.8963, 1478.11 s.\nXLM-RoBERTa-Large batch 32 (full): F1=0.8826, P=0.8734, R=0.8920, 2983.74 s.\nEn BETO, el lote con mayor F1 fue 8 (0.8740) y el menor fue 32 (0.8642).\nEn XLM-RoBERTa-Large, el lote con mayor F1 fue 8 (0.8885) y el menor fue 32 (0.8826).\nEl texto clínico se anotó con etiquetas CoNLL porque no hubo finetuning de próstata. Esa anotación no es una métrica clínica."
+  "conclusiones": "BETO batch 8 (full): F1=0.8740 (+12.40 pp vs ref 75%), P=0.8684, R=0.8797, 428.28 s.\nBETO batch 16 (full): F1=0.8736 (+12.36 pp vs ref 75%), P=0.8670, R=0.8803, 270.37 s.\nBETO batch 32 (full): F1=0.8642 (+11.42 pp vs ref 75%), P=0.8565, R=0.8721, 206.35 s.\nXLM-RoBERTa-Large batch 8 (full): F1=0.8885 (+13.85 pp vs ref 75%), P=0.8812, R=0.8960, 2837.14 s.\nXLM-RoBERTa-Large batch 16 (full): F1=0.8873 (+13.73 pp vs ref 75%), P=0.8786, R=0.8963, 1478.11 s.\nXLM-RoBERTa-Large batch 32 (full): F1=0.8826 (+13.26 pp vs ref 75%), P=0.8734, R=0.8920, 2983.74 s.\nEn BETO, el lote con mayor F1 fue BS=8 (0.8740) y el menor BS=32 (0.8642): los lotes más pequeños (8 y 16) realizan más actualizaciones de gradiente por época y generalizan ligeramente mejor, mientras que BS=32 reduce el tiempo de entrenamiento manteniendo un F1 competitivo (>86% en BETO y >88% en XLM-RoBERTa-Large).\nEn XLM-RoBERTa-Large, el lote con mayor F1 fue BS=8 (0.8885) y el menor BS=32 (0.8826): los lotes más pequeños (8 y 16) realizan más actualizaciones de gradiente por época y generalizan ligeramente mejor, mientras que BS=32 reduce el tiempo de entrenamiento manteniendo un F1 competitivo (>86% en BETO y >88% en XLM-RoBERTa-Large).\nInferencia HF Hub (AndreyQuicenoC/BETO-bs32): eval estricta por palabra sobre 3552 entidades de esp.testb -> F1=0.8698, P=0.8650, R=0.8747, Acc=0.9847; texto clínico completo (125 tokens, sin truncar) -> 2 entidades CoNLL.\nInferencia HF Hub (AndreyQuicenoC/XLM-RoBERTa-Large-bs32): eval estricta por palabra sobre 3557 entidades de esp.testb -> F1=0.8864, P=0.8811, R=0.8918, Acc=0.9869; texto clínico completo (125 tokens, sin truncar) -> 4 entidades CoNLL.\nAmbos modelos superan ampliamente la línea base del taller (bert-base-cased ~75% F1) en +11 a +14 puntos porcentuales. El texto clínico se infirió con etiquetas CoNLL porque no existe el dataset anotado de próstata en el material."
 }
